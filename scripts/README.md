@@ -42,7 +42,7 @@ Utility scripts for the homelab, grouped by job. Each folder's README is the usa
 - [workstation](workstation/README.md): Nobara setup, the GPU box
   and OptiPlex update scripts, and the laptop role-prep pair.
 
-Also at this level: `run_maintenanceenance.sh`, the wrapper that
+Also at this level: `run_maintenance.sh`, the wrapper that
 runs the maintenance playbooks (see
 [ansible/README.md](../ansible/README.md)) and logs to
 `scripts/logs/maintenance.log`; and `fleet_reboot.sh`, the bash

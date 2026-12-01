@@ -51,10 +51,10 @@ Full patching for Nobara desktops. This is the only copy of the Nobara patching 
 
 #### 🔧 The wrapper script
 
-`scripts/run_maintenanceenance.sh` runs the attended fleet sequence:
+`scripts/run_maintenance.sh` runs the attended fleet sequence:
 
 ```bash
-bash scripts/run_maintenanceenance.sh
+bash scripts/run_maintenance.sh
 ```
 
 - It prompts once for the SSH password and passes it to Ansible with sshpass (`-k`); the password is unset on exit and on error.

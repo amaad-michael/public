@@ -11,7 +11,7 @@ Two ways to reboot Debian and RedHat family hosts with Ansible's `reboot` module
 
 The plain reboot. One task reboots the host when its OS family is Debian or RedHat, and a handler posts a short notification afterwards. Nothing is checked before or after beyond the reboot module's own wait for the host to return.
 
-This is the playbook the maintenance wrapper (`scripts/run_maintenanceenance.sh`) uses for its reboot step, against pi0, pi2, pi3, and pi4.
+This is the playbook the maintenance wrapper (`scripts/run_maintenance.sh`) uses for its reboot step, against pi0, pi2, pi3, and pi4.
 
 ## reboot_complex.yml
 
