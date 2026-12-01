@@ -59,7 +59,7 @@ Playbooks are grouped by job under `playbooks/`. Most groups have a README that 
   timer/service pairs onto a target host.
 - [maintenance](playbooks/maintenance/README.md): maintenance patching for the
   fleet, Nobara, and the Pi-hole hosts, driven by
-  `scripts/run_maintenanceenance.sh`.
+  `scripts/run_maintenance.sh`.
 - [motd](playbooks/motd/): login banners (fastfetch on login), plus
   the hosts file and MOTD updater. Small enough to read directly;
   no group guide.
