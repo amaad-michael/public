@@ -73,16 +73,132 @@ chmod 600. The pattern per project:
 
 ## 🐳 Running these stacks on Rocky with Podman
 
-> **Status: UNTESTED (2026-10-31).** Nothing in this section has
-> been run yet. The stacks are developed and verified against
-> Docker on Debian-family hosts. The first proof is the pi3
-> shakedown, after pi3's rebuild puts a Rocky host with Podman
-> into service; until then, treat every behavioral statement
-> below as an expectation to verify, not a result.
+> **Status: TESTED (2026-12-01).** This section was exercised
+> on pi3 (Rocky Linux 10.3, Podman 6.1.4, podman-compose 1.5.0
+> from EPEL, crun) using the lamp stack as the shakedown
+> vehicle, run rootful. What was proven, what failed, and what
+> is still open are recorded under "Shakedown results
+> (2026-12-01)" below. Statements outside that subsection that
+> are still framed as expectations remain unverified.
 
 Rocky does not ship Docker; its native container engine is
 Podman. These stacks can in principle run under it, with the
 following known considerations.
+
+### Shakedown results (2026-12-01)
+
+Verified on pi3 against the lamp stack, from the host's own
+output at each step:
+
+- **Required-variable interpolation (`${VAR:?}`): works as
+  designed.** With an `.env` copied from the example but not
+  filled in, podman-compose aborts at parse time
+  (`RuntimeError: set MYSQL_PASSWORD in .env`) and creates
+  nothing.
+- **Image builds: work as-is.** The lamp php image (a `build:`
+  section on a php:8.3-fpm base) builds cleanly under Podman.
+- **Unqualified image names do not reach Docker Hub on the
+  run path.** Rocky's unqualified-search-registries list puts
+  registry.access.redhat.com first, and a pull of a Docker Hub
+  library image under its short name (mariadb:10.11,
+  httpd:2.4) fails there with "Repo not found" instead of
+  falling through. Pull fully qualified names
+  (docker.io/library/...) once before the first `up`, or
+  qualify the names in the compose file. The build path did
+  fall through to docker.io for the php base image; the run
+  path did not.
+- **Memory limits and reservations cannot start on a
+  Raspberry Pi kernel.** The Pi kernel boots with
+  `cgroup_disable=memory`, so the cgroup v2 memory controller
+  does not exist. crun refuses to start any container whose
+  generated OCI spec contains a memory object — a
+  `deploy.resources` memory limit or reservation, at any
+  value, including 0 (a compose override that zeroes the
+  values leaves the object in the spec; the entries have to
+  be absent). Plain, in-pod, and CPU-only containers carry no
+  memory object and start normally. Docker Compose on the
+  same kernel posture discards the limits with a warning
+  instead (observed on the pihole rollout, 2026-11-11). On
+  such a host, run these stacks from a compose copy with the
+  memory entries deleted.
+- **`depends_on: service_healthy` has an indefinite failure
+  mode.** When a dependency is never created or fails to
+  start, podman-compose 1.5.0 waits in its dependency check
+  with no timeout and no failure propagation; the run has to
+  be interrupted manually (observed three times). The success
+  path — the dependency reaches healthy and the dependents
+  start — has not yet been exercised under podman-compose
+  itself; it is the one confirmation still owed (see the
+  closing note below).
+- **podman-compose appends `healthcheck.test` across `-f`
+  files instead of replacing it.** A healthcheck supplied in
+  a second compose file concatenates onto the original test
+  rather than overriding it (proven by `podman inspect` of
+  the created container). Docker Compose replaces. Any
+  healthcheck adjustment for podman-compose must be edited
+  into the single compose file in place.
+- **The db healthcheck fails as shipped under the stack's
+  `cap_drop: ALL`.** The image's `healthcheck.sh --connect
+  --innodb_initialized` reads its credentials from
+  `/var/lib/mysql/.my-healthcheck.cnf`, a file the entrypoint
+  creates mode 600 owned by mysql. Podman runs the healthcheck
+  as root; with all capabilities dropped, root has no DAC
+  override and cannot read the file, so the check fails before
+  it talks to the server — 16 consecutive failures with
+  "Could not open required defaults file" while the server log
+  shows "ready for connections." The check passes when run as
+  the mysql user, and as root through `gosu mysql`. The
+  working adjustment is to run the check as mysql (for
+  example, `test: ["CMD", "gosu", "mysql", "healthcheck.sh",
+  "--connect", "--innodb_initialized"]`). The `--su-mysql`
+  flag form fails identically in this image.
+- **The MariaDB entrypoint cannot restart against a
+  populated datadir under `cap_drop: ALL`.** On every start
+  after the first, the entrypoint's root phase walks the
+  datadir (a `find` plus ownership repair); the datadir's
+  directories are `drwx------` owned by mysql, and root
+  without capabilities cannot traverse them — the container
+  fails with "Permission denied" on each database directory
+  and restart-loops (214 restarts observed). Proven by A/B
+  on pi3: the same walk with default capabilities completes
+  cleanly; with `--cap-drop ALL` it reproduces the failure
+  verbatim. The first start works only because the datadir
+  is empty. The fix is a DAC_OVERRIDE add-back for the db
+  service, which the entrypoint's own operations require
+  (it also creates files inside those mysql-owned
+  directories, which read-only traversal rights would not
+  cover).
+- **php and web need SETUID/SETGID add-backs (deduced, not
+  yet execution-proven).** Both images run a root master
+  process that drops to www-data workers; under
+  `cap_drop: ALL` with no add-back, the setuid call has no
+  privilege behind it. The db service already carries these
+  add-backs for its own privilege drops; php and web ship
+  without them. The fix set adds them to both.
+- **SELinux: the volume leg is cleared; bind mounts are not
+  yet exercised.** The lamp named volume carries the shared
+  `container_file_t:s0` label, compatible with the
+  container's MCS categories, and the audit log shows no
+  AVC denials — SELinux did not cause the restart failure
+  above. The compose file's bind mounts (`:ro`, no `:Z`)
+  have not yet been exercised by a running container; the
+  fix set labels the httpd config mounts `:ro,Z` and the
+  shared `./html` mount `:ro,z`.
+- **The fix set is packaged, and the adjusted stack runs.**
+  The lamp fixes (fully qualified image names, memory
+  entries deleted, the gosu healthcheck edited into the
+  file, DAC_OVERRIDE for db, SETUID/SETGID for php and web,
+  the SELinux labels above) were verified in a sandbox rig
+  running the images' own files: MariaDB 10.11.20 via its
+  real entrypoint, php-fpm 8.3.37 with the Dockerfile's
+  extensions, httpd on the stack's own configs — the canary
+  page returned "LAMP OK" (HTTP 200), all three compose
+  healthchecks passed verbatim, and a database restart
+  against the populated datadir came back healthy with the
+  canary still green. The one leg no sandbox could execute
+  is a real `podman-compose up` of the patched file watching
+  the `service_healthy` chain complete under Podman itself;
+  that confirmation runs on pi3 when the fix lands.
 
 ### Prerequisites
 
@@ -136,25 +252,28 @@ read-only. Relabeling shared system directories affects the
 host, not just the container; these three need an explicit
 decision during the shakedown rather than a mechanical `:Z`.
 
-### Compose-fidelity watch items (unverified)
+### Compose-fidelity watch items
 
 podman-compose covers most of the Compose spec, but the
 following features used in this repo are the ones to test
 first, because they are historically the least uniformly
-implemented. Each is an expectation to verify during the
-shakedown, not a known failure:
+implemented. Each was an expectation to verify during the
+shakedown; the ones exercised on 2026-12-01 are annotated
+inline, and the rest remain expectations, not known failures:
 
 - `depends_on` with `condition: service_healthy` (gpu_llm,
-  lamp, llm, pihole)
+  lamp, llm, pihole) — failure mode verified 2026-12-01 (see
+  Shakedown results); success path unverified at that writing
 - healthchecks (cockpit, gitea, gpu_llm, jenkins, lamp, llm,
   monitoring, neo1-observability_docker, open_terminal,
   optiplex_llm, pihole)
 - required-variable interpolation, `${VAR:?}` (gitea,
   gpu_llm, lamp, llm, monitoring, neo1-observability_docker,
-  open_terminal, pihole)
+  open_terminal, pihole) — verified 2026-12-01
 - `build:` sections (backup_integrity, cron_audit,
   firewall_audit, health_smart, lamp,
-  neo1-observability_docker, ops_toolkit, scanner)
+  neo1-observability_docker, ops_toolkit, scanner) —
+  verified for lamp 2026-12-01
 - the Docker API socket: monitoring's Traefik service mounts
   `/var/run/docker.sock` and reads container state from it.
   Under Podman the equivalent is the Podman API socket, at a
