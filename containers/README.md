@@ -126,10 +126,10 @@ output at each step:
   start, podman-compose 1.5.0 waits in its dependency check
   with no timeout and no failure propagation; the run has to
   be interrupted manually (observed three times). The success
-  path — the dependency reaches healthy and the dependents
-  start — has not yet been exercised under podman-compose
-  itself; it is the one confirmation still owed (see the
-  closing note below).
+  path was exercised later the same day, once the fix set
+  below was in place: `podman-compose up` started the db,
+  waited for its healthy state, then started php and web in
+  order and returned (see the closing note below).
 - **podman-compose appends `healthcheck.test` across `-f`
   files instead of replacing it.** A healthcheck supplied in
   a second compose file concatenates onto the original test
@@ -168,37 +168,45 @@ output at each step:
   (it also creates files inside those mysql-owned
   directories, which read-only traversal rights would not
   cover).
-- **php and web need SETUID/SETGID add-backs (deduced, not
-  yet execution-proven).** Both images run a root master
+- **php and web need SETUID/SETGID add-backs (deduced
+  during the shakedown; execution-proven by the
+  confirmation run).**
   process that drops to www-data workers; under
   `cap_drop: ALL` with no add-back, the setuid call has no
   privilege behind it. The db service already carries these
   add-backs for its own privilege drops; php and web ship
-  without them. The fix set adds them to both.
-- **SELinux: the volume leg is cleared; bind mounts are not
-  yet exercised.** The lamp named volume carries the shared
-  `container_file_t:s0` label, compatible with the
-  container's MCS categories, and the audit log shows no
-  AVC denials — SELinux did not cause the restart failure
-  above. The compose file's bind mounts (`:ro`, no `:Z`)
-  have not yet been exercised by a running container; the
-  fix set labels the httpd config mounts `:ro,Z` and the
-  shared `./html` mount `:ro,z`.
-- **The fix set is packaged, and the adjusted stack runs.**
-  The lamp fixes (fully qualified image names, memory
-  entries deleted, the gosu healthcheck edited into the
-  file, DAC_OVERRIDE for db, SETUID/SETGID for php and web,
-  the SELinux labels above) were verified in a sandbox rig
-  running the images' own files: MariaDB 10.11.20 via its
-  real entrypoint, php-fpm 8.3.37 with the Dockerfile's
-  extensions, httpd on the stack's own configs — the canary
-  page returned "LAMP OK" (HTTP 200), all three compose
-  healthchecks passed verbatim, and a database restart
-  against the populated datadir came back healthy with the
-  canary still green. The one leg no sandbox could execute
-  is a real `podman-compose up` of the patched file watching
-  the `service_healthy` chain complete under Podman itself;
-  that confirmation runs on pi3 when the fix lands.
+  without them. The fix set adds them to both, and in the
+  confirmation run both services came up healthy under
+  `cap_drop: ALL` with the add-backs in place.
+- **SELinux: both legs cleared.** The lamp named volume
+  carries the shared `container_file_t:s0` label,
+  compatible with the container's MCS categories, and the
+  audit log shows no AVC denials — SELinux did not cause
+  the restart failure above. The bind mounts were exercised
+  in the confirmation run: with the fix set's labels (the
+  httpd config mounts `:ro,Z`, the shared `./html` mount
+  `:ro,z`), web and php ran healthy under SELinux Enforcing
+  and served the canary.
+- **The fix set is landed, and the stack is confirmed
+  running under Podman on pi3.** The lamp fixes (fully
+  qualified image names, memory entries deleted, the gosu
+  healthcheck edited into the file, DAC_OVERRIDE for db,
+  SETUID/SETGID for php and web, the SELinux labels above)
+  were first verified in a sandbox rig running the images'
+  own files: MariaDB 10.11.20 via its real entrypoint,
+  php-fpm 8.3.37 with the Dockerfile's extensions, httpd on
+  the stack's own configs — the canary page returned
+  "LAMP OK" (HTTP 200), all three compose healthchecks
+  passed verbatim, and a database restart against the
+  populated datadir came back healthy with the canary still
+  green. The leg no sandbox could execute — a real
+  `podman-compose up` of the patched file on pi3 — ran on
+  2026-12-01 after the fixes landed: the command walked the
+  `service_healthy` chain and returned, all three services
+  reported Up and (healthy), the canary answered "LAMP OK"
+  on the published port, and a `podman restart` of the db
+  container against the populated datadir returned to
+  healthy with the canary still green.
 
 ### Prerequisites
 
