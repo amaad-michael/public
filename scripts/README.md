@@ -2,7 +2,7 @@
 
 Utility scripts for the homelab, grouped by job. Each folder's README is the usage guide for the scripts in that folder — except `backups/`, whose guide is the tool guide linked below.
 
-- [backups](backups/backup_integrity_tool_guide-v1.md): SHA-256
+- [backups](backups/backup_integrity_tool_guide-v1.1.md): SHA-256
   manifest integrity for backup directories
   (`backup_integrity_tool-v1.sh`).
 - [gaming](gaming/README.md): lsfg-vk installer, Lossless Scaling frame

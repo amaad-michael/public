@@ -16,6 +16,11 @@ pre-publication repo scanner.
 - [Fleet password cycle](#fleet-password-cycle)
 - [⚠️ ssh_reset_defaults.sh: destructive, last resort only](#-ssh_reset_defaultssh-destructive-last-resort-only)
 - [repo_public_check.sh](#repo_public_checksh)
+- [pack_encrypted_7z-v1.0.sh](#pack_encrypted_7z-v10sh)
+- [assess-java4shell-v1.1.0.sh](#assess-java4shell-v110sh)
+- [assess-sshole-v1.2.sh](#assess-sshole-v12sh)
+- [assess-phpaftershell-v1.0.sh](#assess-phpaftershell-v100sh)
+- [quantum_verify-v1.0.sh](#quantum_verify-v100sh)
 
 ## secure-server-init family
 
@@ -327,3 +332,111 @@ nothing matched known patterns, not that the repo is provably safe.
 Every finding needs human review. The nightly public-repo audit runs
 this script as its security pass, and it is worth running by hand
 before any repo changes visibility.
+
+## assess-java4shell-v1.1.0.sh
+
+Read-only host assessment for Java4Shell (CVE-2026-114938), the JVM
+Base64-decoder overflow. It runs Checks 1 and 2 of the companion guide
+(`java4shell-assessment-guide-v1.0.md`, in this folder): the Java
+version against the affected ranges (17.0.6 to <17.0.21.1,
+21.x <21.0.13.1, 25.x <25.0.5.1, 27.x <27.0.1.1, plus a flag for the
+Java 8 Performance Pack build), and the CPU for the four flags the
+vulnerable decoder needs (avx512f, avx512bw, avx512vbmi, bmi2).
+Check 3, reachability, is an application question; the script prints
+it as a reminder, never a verdict.
+
+`--java PATH` assesses one runtime, `--scan DIR` assesses every
+`*/bin/java` under a tree (an /app folder of bundled runtimes is one
+command), and `--cpuinfo FILE` overrides the cpuinfo source. With
+neither flag it assesses every `java` on PATH plus
+`/usr/lib/jvm/*/bin/java`, de-duplicated by resolved path. Run it
+inside any VM or container in question: only the guest's own cpuinfo
+settles the CPU check.
+
+| Code | Meaning |
+| --- | --- |
+| 0 | No exposed runtime found |
+| 1 | At least one runtime meets Checks 1+2 |
+| 2 | Usage or input error |
+
+## assess-sshole-v1.2.sh
+
+Read-only host assessment for CVE-2026-123158 ("sshole"), the OpenSSH
+password-authentication bypass on musl libc without PAM. Six steps:
+sshd present; musl vs glibc; patched package (the Alpine branch table
+from the advisory, or the upstream 10.6p2 floor judged from the
+banner); PAM out of the path; PasswordAuthentication on; and the
+account conditions in /etc/shadow — a `*` account plus a $5$/$6$ hash
+account, with root's `*` discounted unless PermitRootLogin is yes.
+Run as root for the complete result; without root the shadow checks
+report NOT CHECKED and the verdict is INDETERMINATE unless another
+step already clears the host. The verdict covers the installed
+package: an upgraded package with an unrestarted sshd is still the
+old daemon.
+
+| Code | Meaning |
+| --- | --- |
+| 0 | NOT AFFECTED |
+| 1 | VULNERABLE |
+| 2 | INDETERMINATE (a check could not run) |
+
+v1.2 fixes the banner patch-level parse: v1.1 read the "p" in a
+banner's ", OpenSSL ..." suffix and judged every 10.6p2 host
+unpatched.
+
+## assess-phpaftershell-v1.0.sh
+
+Read-only host assessment for phpAfterShell (CVE-2026-126714) and
+the two companion flaws fixed in the same PHP builds
+(CVE-2026-115560, CVE-2026-129289). Checks every PHP binary it can
+find against the affected ranges (8.2 before 8.2.36, 8.3 before
+8.3.37, 8.4 before 8.4.28, 8.5 before 8.5.13) and, for affected
+builds, whether the published exposure path is open (file-based
+sessions with upload progress enabled). Prints EXPOSED, ACTION
+NEEDED, or NOT AFFECTED per host; exit 0/1/2. Distro backports can
+carry the fix under an upstream version number, so confirm an
+AFFECTED verdict against the package changelog before treating it
+as final.
+
+## quantum_verify-v1.0.sh
+
+Read-only verification that a host negotiates post-quantum
+protection, one verdict line per leg: SSH hybrid key exchange
+(mlkem768x25519-sha256 or sntrup761x25519-sha512, live or
+config-verified), the Proton Mail post-quantum opt-in (operator
+attestation — no local probe exists for an account setting),
+WireGuard preshared keys (presence counted, values never printed),
+and OpenSSL 3.5 or later with ML-KEM available. Every leg reports
+PASS, FAIL with the fix named, or NOT EXECUTED; a leg that cannot
+be measured is never counted as a pass.
+
+## pack_encrypted_7z-v1.0.sh
+
+Packs a file or folder into an AES-256 7z archive with header
+encryption on, for upload to provider-key cloud storage. With
+header encryption on, the archive's file list is encrypted along
+with the contents, so neither the material nor its filenames are
+visible to the provider.
+
+```bash
+./pack_encrypted_7z-v1.0.sh <path-to-pack> [archive-name]
+./pack_encrypted_7z-v1.0.sh --verify <archive.7z>
+```
+
+The passphrase is entered at 7-Zip's own interactive prompt: the
+script passes -p with no value and lets 7z do the asking, so the
+passphrase never appears on a command line, in a file, or in a
+log. Pack mode writes the archive into the current directory
+(default name: `<source>_packed_YYYY-MM-DD.7z`), refuses to
+overwrite an existing file, and then verifies the new archive
+before reporting success. Verify mode runs the same two checks
+on an existing archive:
+
+- Opacity: a listing attempt with an empty passphrase must fail
+  and show no filenames (the header-encryption proof).
+- Integrity: a test run with the real passphrase (7z prompts
+  again) must report everything OK.
+
+An archive that fails either check is not safe to upload. The
+7z lookup tries 7z, then 7zz on PATH, then
+~/workspace/tools/bin/7zz.

@@ -11,7 +11,7 @@ and verifies the same SHA-256 manifests as the bash tool.
 
 The bash form it mirrors is the primary tool,
 `scripts/backups/backup_integrity_tool-v1.sh` (guide:
-`scripts/backups/backup_integrity_tool_guide-v1.md`):
+`scripts/backups/backup_integrity_tool_guide-v1.1.md`):
 
 - **generate** — recursively hash every regular file under the target
   into `manifest-YYYYMM.sha256` at the target's root, excluding the
