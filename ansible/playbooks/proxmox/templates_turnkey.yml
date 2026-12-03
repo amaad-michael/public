@@ -36,7 +36,6 @@
 #
 # PREV    : prep_proxmox.yml
 # RELATED : templates_cloudinit.yml (KVM VM templates)
-# DOCS    : LXC_MANUAL.md
 # ============================================================
 
 - name: Download Turnkey Linux LXC templates

@@ -105,7 +105,7 @@ chmod 440 /etc/sudoers.d/michael
 
 log_info "User 'michael' added to sudoers"
 
-# The automation account, third member of the default trio (v1.2).
+# The automation account, third member of the default trio (v1.3).
 log_info "Creating user 'ansible'..."
 if ! id -u ansible &>/dev/null; then
     useradd -m -s /bin/bash ansible

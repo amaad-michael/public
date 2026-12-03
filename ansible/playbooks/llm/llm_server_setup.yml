@@ -170,7 +170,7 @@
         daemon_reload: yes
 
 # ── Jinja2 template (inline note) ────────────────────────────────────────────
-# Create templates/llama_server.service.j2 alongside this playbook:
+# The Jinja2 template llama_server.service.j2 sits alongside this playbook:
 #
 # [Unit]
 # Description=llama.cpp inference server

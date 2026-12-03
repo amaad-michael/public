@@ -8,7 +8,7 @@ volumes:
 
 services:
   # httpd 2.4 - web front end
-  # Container form of scripts/provisioning/lamp-install-*.sh: same
+  # Container form of scripts/provisioning/lamp_install_*.sh: same
   # stack (httpd 2.4 + PHP-FPM 8.3 + MariaDB 10.11), same posture.
   # Only this service is published: host port 8083, because the
   # monitoring stack already publishes 8080/8081/8082 and the pihole
