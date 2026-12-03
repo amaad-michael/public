@@ -35,7 +35,7 @@ Playbooks are grouped by job under `playbooks/`. Most groups have a README that 
   checks and the SMART harvest.
 - [lamp](playbooks/lamp/README.md): the LAMP stack (Apache, PHP-FPM,
   MariaDB) on the Debian and RHEL families — the Ansible form of the
-  two `scripts/provisioning/lamp-install-*.sh` installers.
+  two `scripts/provisioning/lamp_install_*.sh` installers.
 - [jenkins](playbooks/jenkins/README.md): the Jenkins LTS install
   playbook, mirroring `scripts/provisioning/install_jenkins_rocky.sh`.
 - [llm](playbooks/llm/README.md): the NanoPi inference fleet (server

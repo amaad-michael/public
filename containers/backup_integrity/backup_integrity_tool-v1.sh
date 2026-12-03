@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Script: backup-integrity-cli.sh
+# Script: backup_integrity_tool-v1.sh
 # Purpose: Automates SHA256 manifest generation and cryptographic verification.
 # ==============================================================================
 

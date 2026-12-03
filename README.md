@@ -35,7 +35,7 @@ public/
 
 The repo root also carries `CODEOWNERS` and the shared config
 dotfiles (`.gitignore`, `.gitattributes`, `.editorconfig`, `.mdlrc`,
-`.yamllint`, `.pre-commit-config.yaml`), and `.github/` holds the
+`.yamllint`, `.pre-commit-config.yaml`, `.gitleaks.toml`), and `.github/` holds the
 Dependabot config, the PR template, and the CI and security workflows.
 
 ## 🔀 How this repo is maintained

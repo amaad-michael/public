@@ -118,5 +118,5 @@
         state: reloaded
 
 # ── Jinja2 template (inline note) ────────────────────────────────────────────
-# Create templates/llm_lb.conf.j2 alongside this playbook.
-# See llm_lb.conf.j2 in the templates/ directory.
+# The Jinja2 template llm_lb.conf.j2 sits alongside this playbook
+# in this directory.

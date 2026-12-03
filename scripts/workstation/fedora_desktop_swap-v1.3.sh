@@ -12,7 +12,7 @@
 # protected list. Desktops on the protected list are never removed.
 # The protected list defaults to MATE, Xfce, Cinnamon, LXDE, and
 # Openbox; edit PROTECTED below to change it. Structure follows
-# new-nobara-setup and laptop-role-prep-setup in this repository.
+# new_nobara_setup and laptop_role_prep_setup in this repository.
 #
 # Version history: v1.0 removed KDE Plasma only, in two phases with
 # scripted snapshots. v1.1 generalized removal to any known desktop.

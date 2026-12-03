@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #===============================================================================
-# post-setup-tighten.sh — Gitea post-install lockdown + canary validation
+# post_setup_tighten_gitea.sh — Gitea post-install lockdown + canary validation
 #
 # PURPOSE
 #   Run ONCE per node, AFTER the first-run web installer at
@@ -71,11 +71,9 @@ if systemctl show gitea -p ReadWritePaths | grep -qx 'ReadWritePaths=/var/lib/gi
 else
     echo "FAIL: ReadWritePaths still includes /etc/gitea"; exit 1
 fi
-# runuser execs the command directly (no shell is involved), so git's
-# nologin login shell does not matter. Do NOT add -s: newer util-linux
-# (Rocky 10) rejects -s combined with -u as mutually exclusive, which
-# silently killed this probe on pi1 (2026-12-01).
-if runuser -u git -- test -w /etc/gitea/app.ini; then
+# git's login shell is nologin; force /bin/sh or runuser can't exec the
+# test at all (which would false-PASS the inverted check below).
+if runuser -s /bin/sh -u git -- test -w /etc/gitea/app.ini; then
     echo "FAIL: app.ini still writable by git"; exit 1
 else
     echo "PASS: app.ini read-only for git"

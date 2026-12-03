@@ -1,3 +1,7 @@
+# neo1 observability stack config. This file is one of three identical
+# copies (Ansible playbook, neo1 Docker form, native provisioning form);
+# keep all three in sync. The containers/monitoring set is a separate
+# per-stack config for the Extended Observability Stack, not a copy.
 ---
 route:
   receiver: ntfy

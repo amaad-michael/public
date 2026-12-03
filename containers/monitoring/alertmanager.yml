@@ -1,3 +1,6 @@
+# Extended Observability Stack config (containers/monitoring). This is
+# this stack's own per-stack config, not a copy of the neo1 set; the two
+# sets differ on purpose (container service targets vs host targets).
 ---
 global:
   resolve_timeout: 5m

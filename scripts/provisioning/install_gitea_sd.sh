@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #===============================================================================
-# install_gitea_sd.sh v2.0-sd — hardened Gitea deployment, SD-endurance edition
+# install-gitea-sd.sh v2.0-sd — hardened Gitea deployment, SD-endurance edition
 #
 # TARGETS
 #   Debian-family (Armbian/RaspiOS/Debian/Ubuntu) and RHEL-family
@@ -18,7 +18,7 @@
 #        kernel lacks the zram module.
 #     2. noatime on /              — kills one metadata write per file read.
 #     3. journald cap (100M/1mo)   — bounds log growth; journal stays
-#        PERSISTENT because post-setup-tighten.sh sweeps it for denials.
+#        PERSISTENT because post_setup_tighten_gitea_sd.sh sweeps it for denials.
 #     4. tmpfs /tmp (512M)         — Gitea archive/upload temp I/O goes to
 #        RAM (PrivateTmp namespaces live under /tmp on the real fs).
 #     5. app.ini seeded with SQLITE_JOURNAL_MODE=WAL — sequential WAL
@@ -27,7 +27,7 @@
 #     6. app.ini seeded with [log] console/Warn — one bounded log sink
 #        (journald), no duplicate file logs on flash.
 #     7. /var/lib/gitea/dump/ staging dir — wear mitigation extends card
-#        life; the dump/backup cycle (installed by post-setup-tighten.sh)
+#        life; the dump/backup cycle (installed by post_setup_tighten_gitea_sd.sh)
 #        is what makes card death a reflash, not an incident.
 #
 #   DECLINED (documented so you don't re-litigate later):
@@ -102,7 +102,7 @@ if [ "$OS" = "debian" ]; then
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         git wget sqlite3 ca-certificates
 elif [ "$OS" = "rhel" ]; then
-    # sqlite: CLI needed by post-setup-tighten.sh to verify WAL mode.
+    # sqlite: CLI needed by post_setup_tighten_gitea_sd.sh to verify WAL mode.
     dnf install -y git wget sqlite ca-certificates
 fi
 
@@ -154,30 +154,26 @@ EOF
     fi
 
     echo "==> [SD 2/4] fstab: noatime on /, retire flash swap (verified swap-in)..."
-    if [ -f /etc/fstab ]; then
-        cp -a /etc/fstab "/etc/fstab.bak.$(date +%s)"
-        awk '
-            /^[[:space:]]*#/ { print; next }                 # comments untouched
-            NF >= 4 && $3 == "swap" { print "#" $0; next }   # retire disk swap
-            NF >= 4 && $2 == "/" && $4 !~ /noatime/ { $4 = $4",noatime" }
-            { print }
-        ' /etc/fstab > /etc/fstab.new
-        if findmnt --verify --tab-file /etc/fstab.new >/dev/null 2>&1; then
-            mv /etc/fstab.new /etc/fstab
-            echo "    fstab updated (noatime applies at next reboot)"
-        else
-            rm -f /etc/fstab.new
-            echo "    NOTICE: staged fstab failed findmnt --verify — original kept, continuing"
-        fi
+    cp -a /etc/fstab "/etc/fstab.bak.$(date +%s)"
+    awk '
+        /^[[:space:]]*#/ { print; next }                 # comments untouched
+        NF >= 4 && $3 == "swap" { print "#" $0; next }   # retire disk swap
+        NF >= 4 && $2 == "/" && $4 !~ /noatime/ { $4 = $4",noatime" }
+        { print }
+    ' /etc/fstab > /etc/fstab.new
+    if findmnt --verify --tab-file /etc/fstab.new >/dev/null 2>&1; then
+        mv /etc/fstab.new /etc/fstab
+        echo "    fstab updated (noatime applies at next reboot)"
     else
-        echo "    NOTICE: no /etc/fstab on this system — fstab edits skipped (noatime and swap retirement are fstab-level changes); continuing"
+        rm -f /etc/fstab.new
+        echo "    NOTICE: staged fstab failed findmnt --verify — original kept, continuing"
     fi
 
     echo "==> [SD 3/4] journald: bounded persistent journal..."
     mkdir -p /etc/systemd/journald.conf.d
     cat <<'EOF' > /etc/systemd/journald.conf.d/sd-card.conf
 [Journal]
-# Persistent (NOT volatile): post-setup-tighten.sh sweeps the journal for
+# Persistent (NOT volatile): post_setup_tighten_gitea_sd.sh sweeps the journal for
 # seccomp/namespace denials across the restart boundary. Bounded instead.
 SystemMaxUse=100M
 MaxRetentionSec=1month
@@ -188,13 +184,11 @@ EOF
     if systemctl enable tmp.mount 2>/dev/null; then
         systemctl start tmp.mount 2>/dev/null || true
         echo "    tmp.mount enabled"
-    elif [ -f /etc/fstab ] && ! grep -qE '^[^#]*\s/tmp\s+tmpfs' /etc/fstab; then
+    elif ! grep -qE '^[^#]*\s/tmp\s+tmpfs' /etc/fstab; then
         # size cap: Gitea archive generation is the main tenant; 512M is
         # ample and can't crowd the 3.7G-class Pi nodes.
         echo 'tmpfs /tmp tmpfs defaults,nosuid,nodev,size=512m 0 0' >> /etc/fstab
         echo "    fstab tmpfs entry added (mounts at next reboot)"
-    elif [ ! -f /etc/fstab ]; then
-        echo "    NOTICE: no /etc/fstab and tmp.mount unavailable — tmpfs /tmp not configured on this system shape"
     else
         echo "    /tmp already tmpfs-configured"
     fi
@@ -217,7 +211,7 @@ fi
 
 echo "==> Creating directories..."
 # dump/: staging for gitea-dump backups (timer installed by
-# post-setup-tighten.sh). Inside ReadWritePaths — no unit change needed.
+# post_setup_tighten_gitea_sd.sh). Inside ReadWritePaths — no unit change needed.
 # Dumps on the SAME card are staging only; pull them off-node.
 mkdir -p /var/lib/gitea/{custom,data,log,dump}
 chown -R git:git /var/lib/gitea
@@ -228,7 +222,7 @@ chmod 750 /etc/gitea
 
 echo "==> Seeding app.ini (built-in SSH, WAL, single log sink)..."
 # Pre-seeds values the first-run web installer will inherit.
-# TIGHTEN AFTER SETUP: handled by post-setup-tighten.sh.
+# TIGHTEN AFTER SETUP: handled by post_setup_tighten_gitea_sd.sh.
 if [ ! -f /etc/gitea/app.ini ]; then
     cat <<'EOF' > /etc/gitea/app.ini
 [server]
@@ -297,7 +291,7 @@ ProtectHome=true
 NoNewPrivileges=true
 
 # Allow writes only where needed
-# NOTE: post-setup-tighten.sh removes /etc/gitea after first-run setup
+# NOTE: post_setup_tighten_gitea_sd.sh removes /etc/gitea after first-run setup
 ReadWritePaths=/var/lib/gitea /etc/gitea
 
 # Kernel protections
@@ -359,4 +353,4 @@ echo "SD:   reboot required for noatime/tmpfs to take effect (fold into the"
 echo "      post-install 'dnf -y upgrade && reboot' you already run)."
 fi
 echo "NEXT: web installer at :${HTTP_PORT} -> upload SSH key + create canary"
-echo "      repo -> run post-setup-tighten.sh"
+echo "      repo -> run post_setup_tighten_gitea_sd.sh"
