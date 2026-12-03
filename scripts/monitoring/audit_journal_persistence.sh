@@ -19,8 +19,11 @@
 # The audit changes nothing. With --write-fixes DIR it also writes
 # one fix-<node>.sh per VOLATILE node: an idempotent script to run
 # on that node with sudo, which sets Storage=persistent through a
-# drop-in, creates /var/log/journal via systemd-tmpfiles, restarts
-# systemd-journald, and verifies the result.
+# drop-in, creates /var/log/journal explicitly (mkdir -p — the
+# tmpfiles pass alone does not create it on RHEL-family, whose
+# tmpfiles entries for the path are adjust-only), restarts
+# systemd-journald, flushes the journal to disk, and verifies the
+# result.
 #
 # Usage:
 #   audit_journal_persistence.sh [--write-fixes DIR] [node ...]
@@ -84,8 +87,10 @@ write_fix() {
 set -eu
 mkdir -p /etc/systemd/journald.conf.d
 printf '[Journal]\nStorage=persistent\n' > /etc/systemd/journald.conf.d/99-persistence.conf
+mkdir -p /var/log/journal
 systemd-tmpfiles --create --prefix /var/log/journal
 systemctl restart systemd-journald
+journalctl --flush
 echo "Effective Storage after fix:"
 grep -h -E '^[[:space:]]*Storage=' /etc/systemd/journald.conf /etc/systemd/journald.conf.d/*.conf 2>/dev/null | tail -n 1
 echo "Boots now on record: \$(journalctl --list-boots | awk '\$1 ~ /^-?[0-9]+\$/ {n++} END {print n+0}')"
