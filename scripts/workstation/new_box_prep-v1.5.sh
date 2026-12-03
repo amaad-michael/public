@@ -195,11 +195,11 @@ require() {
     fi
 }
 
-GIT_SETUP="$(newest scripts/git 'git-setup-new-box-v*.sh')"
-SSH_SETUP="$(newest scripts/security 'ssh-setup-new-box-v*.sh')"
-ROLE_PREP="$(newest scripts/workstation 'laptop-role-prep-setup-v*.sh')"
-SERVER_INIT="$(newest scripts/security 'secure-server-init-conservative-v*.sh')"
-GPU_STEP="$(newest scripts/workstation 'new-nobara-setup-v*.sh')"
+GIT_SETUP="$(newest scripts/git 'git_setup_new_box-v*.sh')"
+SSH_SETUP="$(newest scripts/security 'ssh_setup_new_box-v*.sh')"
+ROLE_PREP="$(newest scripts/workstation 'laptop_role_prep_setup-v*.sh')"
+SERVER_INIT="$(newest scripts/security 'secure_server_init_conservative-v*.sh')"
+GPU_STEP="$(newest scripts/workstation 'new_nobara_setup-v*.sh')"
 
 STEP=0
 run_step() {

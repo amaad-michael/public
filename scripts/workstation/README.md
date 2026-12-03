@@ -99,30 +99,31 @@ step on every box. A full run still stops without one.)
 ## Laptop role prep
 
 A checklist and its companion setup script for a personal Linux
-laptop that has to walk into either a classroom or a server
+laptop that has to walk into a server
 environment ready. The checklist is the specification; the script
 produces every CLI-able part of it and prints the rest as a manual
 list.
 
-### linux_laptop_role_prep_checklist-v2.4.md
+### linux_laptop_role_prep_checklist-v2.5.md
 
 The checklist itself: base system, separation of personal and work
-lives, the security core, the Linux administrator kit, the coding
-instructor kit, the developer environment, communications, the
+lives, the security core, the Linux administrator kit,
+the developer environment, communications, the
 carry kit, a dry run before day one, and ongoing hygiene. Full-disk
 encryption, per-role accounts, SSH keys, and git identities, and a
 tested bare-metal restore are the load-bearing items. The setup
-script is embedded in section 11, byte-identical to the standalone
+script is embedded in section 10, byte-identical to the standalone
 file below. Version 2.3 adds the desktop-environment line in
 section 1 for the new-box workflow's desktop step (runner
 v1.4); version 2.4 adds the guided-launch line in section 1
-for the runner's `--guided` option (runner v1.5).
+for the runner's `--guided` option (runner v1.5); version 2.5
+removes the coding instructor kit and the role itself, and
+renumbers the sections after it.
 
-### laptop_role_prep_setup-v2.0.sh
+### laptop_role_prep_setup-v2.1.sh
 
-Run as root (`sudo ./laptop_role_prep_setup-v2.0.sh`). It creates
-the per-role user accounts, installs the admin and instructor
-tooling, wires the per-role SSH and git separation, sets the screen
+Run as root (`sudo ./laptop_role_prep_setup-v2.1.sh`). It creates
+the per-role user accounts, installs the admin tooling, wires the per-role SSH and git separation, sets the screen
 lock, the host firewall, and persistent journaling, adds the fleet /etc/hosts entries, the cluster MOTD, and the fastfetch login setup, and prints whatever still needs hands,
 hardware, or a sign-in as a manual list. The toolchain installs on
 both package families (apt and dnf) and includes the two vendor

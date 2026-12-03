@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# laptop_role_prep_setup-v2.0.sh
+# laptop_role_prep_setup-v2.1.sh
 #
-# Produce the desired state from "Linux Laptop Prep Checklist: Coding
-# Instructor and Linux Administrator" (linux-laptop-role-prep-checklist)
+# Produce the desired state from "Linux Laptop Prep Checklist: Linux
+# Administrator" (linux-laptop-role-prep-checklist)
 # for every item that can be done from the command line. Items that need
 # hardware, a GUI session, a vendor sign-in, or a human decision are NOT
 # faked: they are collected and printed as a manual list at the end.
@@ -67,7 +67,7 @@ step() { printf '\n== %s ==\n' "$*"; }
 # ---------------------------------------------------------------------------
 
 if [[ ${EUID} -ne 0 ]]; then
-    say "This script must run as root: sudo ./laptop_role_prep_setup-v2.0.sh"
+    say "This script must run as root: sudo ./laptop_role_prep_setup-v2.1.sh"
     exit 1
 fi
 
@@ -117,7 +117,7 @@ INTERACTIVE=0
 [[ -t 0 ]] && INTERACTIVE=1
 
 # ---------------------------------------------------------------------------
-# Package installation (checklist sections 4, 5, 6)
+# Package installation (checklist sections 4, 5)
 # ---------------------------------------------------------------------------
 
 # install_pkgs <pkg...>: try the batch; on failure retry one by one so a
@@ -149,13 +149,13 @@ if [[ "${FAMILY}" == "apt" ]]; then
     apt-get update >/dev/null 2>&1 || warn_item "apt-get update failed (offline?); installs may fail"
 fi
 
-# Core + developer toolchains (sections 4 and 6): git, tmux, Python, Node.
+# Core + developer toolchains (sections 4 and 5): git, tmux, Python, Node.
 if [[ "${FAMILY}" == "dnf" ]]; then
     install_pkgs git tmux python3 nodejs man-db man-pages
 else
     install_pkgs git tmux python3 nodejs man-db manpages
 fi
-done_item "core tooling installed: git, tmux, python3, nodejs, man pages (checklist 4, 6)"
+done_item "core tooling installed: git, tmux, python3, nodejs, man pages (checklist 4, 5)"
 
 # GitHub CLI (gh): pull requests from the terminal, git's companion
 # for the landing workflow. Fedora carries gh in the standard repos
@@ -167,7 +167,7 @@ done_item "core tooling installed: git, tmux, python3, nodejs, man pages (checkl
 # scripted; the manual item below carries it on every run.
 install_pkgs gh
 if command -v gh >/dev/null 2>&1; then
-    done_item "github cli installed: $(gh --version 2>/dev/null | head -1) (checklist 6)"
+    done_item "github cli installed: $(gh --version 2>/dev/null | head -1) (checklist 5)"
 elif [[ "${FAMILY}" == "dnf" && "${RHELISH}" == "1" ]]; then
     if ! dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo >/dev/null 2>&1; then
         dnf install -y dnf-plugins-core >/dev/null 2>&1 || true
@@ -175,14 +175,14 @@ elif [[ "${FAMILY}" == "dnf" && "${RHELISH}" == "1" ]]; then
     fi
     install_pkgs gh
     if command -v gh >/dev/null 2>&1; then
-        done_item "github cli installed from GitHub's package repo: $(gh --version 2>/dev/null | head -1) (checklist 6)"
+        done_item "github cli installed from GitHub's package repo: $(gh --version 2>/dev/null | head -1) (checklist 5)"
     else
         manual_item "GitHub CLI: install gh from https://cli.github.com (neither EPEL nor GitHub's repo yielded a package on this box)."
     fi
 else
     manual_item "GitHub CLI: install gh from https://cli.github.com (no package candidate on this distro)."
 fi
-manual_item "GitHub CLI: authenticate once per box (never scripted): gh auth login (GitHub.com, SSH, web browser), then gh auth status to verify (checklist 6)."
+manual_item "GitHub CLI: authenticate once per box (never scripted): gh auth login (GitHub.com, SSH, web browser), then gh auth status to verify (checklist 5)."
 
 # Linux administrator kit diagnostics (section 4) + Ansible.
 if [[ "${FAMILY}" == "dnf" ]]; then
@@ -191,24 +191,6 @@ else
     install_pkgs nmap tcpdump mtr-tiny dnsutils curl jq iperf3 smartmontools netcat-openbsd ansible
 fi
 done_item "admin diagnostics installed: nmap, tcpdump, mtr, dig, curl, jq, iperf3, smartmontools, nc, ansible (checklist 4)"
-
-# Instructor kit (section 5): Python IDLE + a screenshot tool. Verified
-# against the Rocky 10 + EPEL 10 indexes on 2026-10-18: the RHEL
-# family has no installable IDLE package (python3-idle does not exist
-# there, and EPEL's python3.13-idle currently requires an expat build
-# the 10.2 base repos do not ship yet) and no flameshot package at
-# all, so both become manual items there instead of failing the same
-# way on every run.
-if [[ "${FAMILY}" == "dnf" && "${RHELISH}" == "1" ]]; then
-    manual_item "Section 5: Python IDLE has no installable package on the RHEL family today (no python3-idle in the base repos; EPEL's python3.13-idle needs a base expat newer than the 10.2 repos ship)."
-    manual_item "Section 5: flameshot is not packaged for the RHEL family; use the desktop's built-in screenshot tool or pick one by hand."
-elif [[ "${FAMILY}" == "dnf" ]]; then
-    install_pkgs python3-idle flameshot
-    done_item "instructor tooling installed: Python IDLE, flameshot screenshot tool (checklist 5)"
-else
-    install_pkgs idle3 flameshot
-    done_item "instructor tooling installed: Python IDLE, flameshot screenshot tool (checklist 5)"
-fi
 
 # Applications (added at Michael's direction 2026-10-17): VLC media
 # player, Docker (apt family only), and Zenmap (the Nmap GUI). Package
@@ -268,8 +250,7 @@ fi
 # indexes: the full set exists on Fedora and on Ubuntu under the
 # names below (Ubuntu's firefox package is the snap-transitional
 # one; installing it is how Ubuntu ships Firefox). On the RHEL
-# family gtkhash, pychess, and luckybackup are not packaged (the
-# same Rocky 10 + EPEL 10 indexes that have no IDLE or flameshot),
+# family gtkhash, pychess, and luckybackup are not packaged,
 # so that family gets manual items for those three instead of the
 # same failed install on every run. Remmina is packaged for the
 # RHEL family but cannot install today (checked 2026-10-30): its
@@ -843,7 +824,7 @@ setup_user() {
     local home="/home/${u}"
 
     # Work folder for the work account (checklist 2); scratch habit for
-    # both (checklist 6).
+    # both (checklist 5).
     as_user "${u}" mkdir -p "${home}/scratch"
     if [[ "${role}" == "work" ]]; then
         as_user "${u}" mkdir -p "${home}/work"
@@ -925,14 +906,14 @@ EOF
 setup_user "${WORK_USER}" work id_ed25519_work
 setup_user "${PERSONAL_USER}" personal id_ed25519_personal
 
-# Git identities (checklist 2 and 6): conditional includes, never one
+# Git identities (checklist 2 and 5): conditional includes, never one
 # global identity. Values only when configured at the top of this script.
 git_identity() {
     local u="$1" name="$2" email="$3"
     if [[ -n "${name}" && -n "${email}" ]]; then
         as_user "${u}" git config --global user.name "${name}"
         as_user "${u}" git config --global user.email "${email}"
-        done_item "${u}: git identity set (checklist 6)"
+        done_item "${u}: git identity set (checklist 5)"
     else
         manual_item "Set the git identity for ${u}:  sudo -u ${u} git config --global user.name '<name>' and user.email '<email>' (or fill the variables at the top of this script and re-run)"
     fi
@@ -958,7 +939,7 @@ else
 #     email =
 EOF
     fi
-    manual_item "Fill in the work git identity in ${WORK_HOME}/work/.gitconfig-work (checklist 2, 6)"
+    manual_item "Fill in the work git identity in ${WORK_HOME}/work/.gitconfig-work (checklist 2, 5)"
 fi
 as_user "${WORK_USER}" touch "${WORK_HOME}/.gitconfig"
 if ! grep -q 'gitconfig-work' "${WORK_HOME}/.gitconfig" 2>/dev/null; then
@@ -967,12 +948,12 @@ if ! grep -q 'gitconfig-work' "${WORK_HOME}/.gitconfig" 2>/dev/null; then
     path = ~/work/.gitconfig-work
 EOF
 fi
-done_item "${WORK_USER}: git conditional include wired for ~/work/ (checklist 2, 6)"
+done_item "${WORK_USER}: git conditional include wired for ~/work/ (checklist 2, 5)"
 
 manual_item "Section 2: the separate browser profile is automatic inside each separate account; sign the work account's browser into work only, never personal logins."
 manual_item "Section 3: sign in to Proton Pass and set up the SSH agent (companion handoff: proton-pass-ssh-handoff), then import the two new keys into the vault."
 manual_item "Section 3: prepare an encrypted (LUKS) USB drive for restricted environments; needs the physical drive."
-manual_item "Sections 5/7/8: presentation path, headset/webcam checks, and the physical carry kit are hands-on; run the section 9 dry run before day one."
+manual_item "Sections 6/7: headset/webcam checks and the physical carry kit are hands-on; run the section 8 dry run before day one."
 
 # ---------------------------------------------------------------------------
 # Final report

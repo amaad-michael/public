@@ -70,7 +70,7 @@
                 if grep -q "DRIVER=amdgpu" "$card"; then
                     if [ -f "$card_path/vendor" ]; then
                         vendor=$(cat "$card_path/vendor")
-                        if [ "$vendor" = "0x00001002" ]; then
+                        if [ "$vendor" = "0x1002" ]; then
                             if [ -f "$card_path/class" ]; then
                                 class=$(cat "$card_path/class")
                                 if [ "$class" = "0x030000" ]; then
@@ -141,7 +141,7 @@
       tags: [update]
 
     # Part 2, step 2: Cinnamon desktop group — bash Part 2 step 2.
-    # The script runs dnf groupinstall @cinnamon-desktop -y; the dnf
+    # The script runs dnf install -y @cinnamon-desktop; the dnf
     # module installs the same group with the @ syntax.
     - name: Install the Cinnamon desktop group
       ansible.builtin.dnf:
