@@ -65,7 +65,7 @@
     - name: Show ufw full status
       ansible.builtin.debug:
         var: ufw_status.stdout_lines
-      when: "'active' in (ufw_status.stdout | default(''))"
+      when: "'Status: active' in (ufw_status.stdout | default(''))"
 
     - name: Show nftables ruleset
       ansible.builtin.debug:

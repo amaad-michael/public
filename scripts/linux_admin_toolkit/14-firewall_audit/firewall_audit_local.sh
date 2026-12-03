@@ -59,7 +59,7 @@ if command -v ufw >/dev/null 2>&1; then
   ufw_state="$(printf '%s' "$ufw_out" | head -1)"
   echo "ufw: $ufw_state"
   case "$ufw_state" in
-    *active*) ACTIVE=1; printf '%s\n' "$ufw_out" ;;
+    *"Status: active"*) ACTIVE=1; printf '%s\n' "$ufw_out" ;;
     *) echo "(ufw present but inactive — rules shown are not enforced)" ;;
   esac
 else

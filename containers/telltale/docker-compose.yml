@@ -1,0 +1,80 @@
+---
+# telltale — TelltaleDNS, single-container resolver
+# v1 (2026-12): one service replaces the Pi-hole + Unbound pair.
+# Mode A (recursive resolution, DNSSEC validation in this container)
+# is the shipped config; Mode B (Unbound kept as upstream) is the
+# trial shape — see the folder README and telltale-modeb.toml.
+#
+# Trial order (telltaledns_testing_path): Mode B on the secondary
+# host (pi0) first, verify across restarts, then Mode A. Nothing here
+# is deployed until the testing path's gates pass.
+
+volumes:
+  telltale_data:
+
+services:
+  telltale:
+    # Pin in .env — compose refuses to start until set (no :latest on the DNS plane).
+    image: ghcr.io/paimonsoror/telltale:${TELLTALE_TAG:?pin TELLTALE_TAG in .env}
+    container_name: telltale
+    # Host networking is the project's documented requirement for real
+    # client IP/MAC attribution: with bridge networking every query
+    # appears to come from the gateway, and per-device statistics and
+    # rules stop working. The cost: nothing else may hold port 53 on
+    # the host — check for a systemd-resolved stub listener first
+    # (sudo ss -Hultpn 'sport = :53' should print nothing).
+    network_mode: host
+    command: ["run", "-c", "/etc/telltale/telltale.toml"]
+    # Port 53 under host networking is privileged. The project's own
+    # compose runs the container as root with only NET_BIND_SERVICE;
+    # adding that capability to the image's unprivileged user does not
+    # work (the runtime does not pass added capabilities to non-root
+    # users). The alternative is the unprivileged user (65532:65532)
+    # plus a host sysctl, net.ipv4.ip_unprivileged_port_start=53; if
+    # that form is chosen, the telltale_data volume must be chowned to
+    # 65532 first, or the state directory is not writable.
+    user: "0:0"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    read_only: true
+    environment:
+      - TZ=UTC
+      - TELLTALE_LOG=info
+    volumes:
+      # The shipped Mode A config. Mode B is a file swap on the host
+      # (cp telltale-modeb.toml telltale.toml), not a compose change.
+      - ./telltale.toml:/etc/telltale/telltale.toml:ro
+      # The only writable path in the container: compiled list
+      # snapshots, the query log, and state.db (users and sessions).
+      - telltale_data:/var/lib/telltale
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          # Project sizing guidance: steady state is ~20 bytes per
+          # blocked name on a ~17 MiB base, but compiling peaks near
+          # 110 MiB at ~430k names and ~300 MiB at 2.7M names; the docs
+          # advise at least 256M once list sets pass ~1M names. The
+          # shipped list is ~230k names — the headroom is for the
+          # imported fleet lists, and for the compile peak not to
+          # OOM-kill the resolver mid-compile.
+          memory: 256M
+    healthcheck:
+      # The image is FROM scratch — one static binary, CA roots in the
+      # binary, tzdata; no shell and no dig — so the check uses the
+      # binary's own probe, which exists for exactly this purpose
+      # ("a container healthcheck without a shell"). It queries the
+      # API's readiness endpoint on 8053, not the DNS listener.
+      test: ["CMD", "/usr/local/bin/telltale", "health", "--url", "http://127.0.0.1:8053/readyz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

@@ -1,0 +1,73 @@
+# TelltaleDNS — Mode A (the shipped default): full replacement for the
+# Pi-hole + Unbound pair. TelltaleDNS resolves recursively itself and
+# validates DNSSEC here; no second container sits behind it.
+#
+# Mode B (the trial shape, TelltaleDNS in front of the existing Unbound
+# container) is the alternate config in telltale-modeb.toml; see the
+# folder README for when each mode is used.
+#
+# Every key below is from the project's own documentation
+# (docs/configuration.md and docs/running.md in the telltaledns repo).
+# Validate edits before deploying:
+#   telltale config check /etc/telltale/telltale.toml
+# Unknown keys are errors, so a typo fails the check instead of being
+# silently ignored.
+config_version = 1
+
+# No [[listen]] entries: the defaults apply — DNS on UDP and TCP port 53
+# on every address (IPv4 and IPv6), the web UI and API on 8053, metrics
+# on 9153. Setting any [[listen]] replaces the default listeners
+# entirely, so a partial entry would silently drop the rest.
+
+# Where answers come from: the root servers down, like unbound next to
+# a Pi-hole, so no public resolver sees the lookups. QNAME minimisation
+# (RFC 9156) is on by default for a recursive upstream.
+[[upstream]]
+name = "recursive"
+url = "recursive://"
+
+[[upstream_group]]
+name = "default"
+members = ["recursive"]
+
+# DNSSEC validation happens ONCE, here — in Mode A nothing behind this
+# container validates, so the mode is set explicitly: the project's
+# default is "off", and leaving it unset would silently drop the
+# validation Unbound provides today. Signed-but-broken answers get
+# SERVFAIL (EDE 6), as the fleet's dnssec-failed.org probe expects.
+[dnssec]
+mode = "validate"
+
+# Local names, answered authoritatively before cache and upstreams.
+# These mirror the Pi-hole stack's local-data records.
+[[record]]
+name = "localhost"
+type = "A"
+value = "127.0.0.1"
+
+# In the Pi-hole stack this names the filtering container on its bridge
+# network (172.20.0.2). The value is carried over for parity with the
+# acceptance battery; on a TelltaleDNS host, set it to the host's own
+# LAN address at deploy time.
+[[record]]
+name = "pi.hole"
+type = "A"
+value = "172.20.0.2"
+
+# One balanced ad and tracker blocklist (about 230k names), refreshed
+# daily by default. The testing path's Stage 0 imports the fleet's
+# actual Pi-hole lists with `telltale import pihole`; add further
+# [[list]] entries here only for lists that should live in the config
+# rather than the import.
+[[list]]
+name = "hagezi-pro"
+url = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt"
+
+# Query-log retention, set deliberately instead of inherited: 7 days
+# and a 2 GiB cap, whichever comes first (the project's defaults are
+# the same figures; the starter config sets the days only). The log
+# writes continuously — on an SD-card host this bound is what keeps
+# /var/lib/telltale from filling the card.
+[telemetry.qlog]
+retention_days = 7
+retention_bytes = "2GiB"

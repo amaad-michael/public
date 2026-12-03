@@ -1,0 +1,80 @@
+# TelltaleDNS — Mode B (the trial shape): TelltaleDNS in front, the
+# existing Unbound container kept as its upstream. This is the testing
+# path's Stage 1 configuration: one layer of today's stack swapped,
+# the known-good validator still behind it.
+#
+# To use it, copy this file over telltale.toml on the trial host
+# (the compose file mounts ./telltale.toml) while the Pi-hole stack's
+# Unbound container is still running:
+#   cp telltale-modeb.toml telltale.toml
+# The Pi-hole container itself is stopped in this mode — TelltaleDNS
+# takes port 53 — but its compose file and volumes stay untouched, so
+# rollback is restarting the old stack. See the folder README.
+#
+# This file differs from telltale.toml in exactly two places, both
+# consequences of the same swap:
+#   - the upstream is the Unbound container instead of recursive://
+#   - [dnssec] mode is "off" instead of "validate" (below)
+config_version = 1
+
+# The Unbound container of the Pi-hole stack, on that stack's bridge
+# network. TelltaleDNS runs with host networking, and the host routes
+# to the bridge, so the container address is reachable as-is. The port
+# is Unbound's listen port inside its container (5335), not a host
+# publish — Unbound has no host ports, by design of that stack.
+[[upstream]]
+name = "unbound"
+url = "udp://172.20.0.3:5335"
+
+[[upstream_group]]
+name = "default"
+members = ["unbound"]
+
+# loop_tag stays at its default (on). The project's warning about the
+# EDNS loop-detection option is aimed at resolvers that drop queries
+# carrying an unknown option or that forward queries back to this
+# node; Unbound is neither — it recurses itself and ignores unknown
+# EDNS options. Turning the tag off here would hide a real loop, not
+# fix one.
+
+# DNSSEC validation happens ONCE, in Unbound, exactly as in the
+# Pi-hole stack today (which sets FTLCONF_dns_dnssec=false on the
+# front layer for the same reason): double validation causes spurious
+# SERVFAILs. With validation off here, TelltaleDNS passes through the
+# AD bit Unbound sets; bogus names still SERVFAIL, from Unbound.
+# Mode A moves validation into this container and sets "validate".
+[dnssec]
+mode = "off"
+
+# Local names, answered authoritatively before cache and upstreams.
+# These mirror the Pi-hole stack's local-data records.
+[[record]]
+name = "localhost"
+type = "A"
+value = "127.0.0.1"
+
+# In the Pi-hole stack this names the filtering container on its bridge
+# network (172.20.0.2). The value is carried over for parity with the
+# acceptance battery; on a TelltaleDNS host, set it to the host's own
+# LAN address at deploy time.
+[[record]]
+name = "pi.hole"
+type = "A"
+value = "172.20.0.2"
+
+# One balanced ad and tracker blocklist (about 230k names), refreshed
+# daily by default. The testing path's Stage 0 imports the fleet's
+# actual Pi-hole lists with `telltale import pihole`; add further
+# [[list]] entries here only for lists that should live in the config
+# rather than the import.
+[[list]]
+name = "hagezi-pro"
+url = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt"
+
+# Query-log retention, set deliberately instead of inherited: 7 days
+# and a 2 GiB cap, whichever comes first. The log writes continuously —
+# on an SD-card host this bound is what keeps /var/lib/telltale from
+# filling the card.
+[telemetry.qlog]
+retention_days = 7
+retention_bytes = "2GiB"
