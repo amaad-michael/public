@@ -171,6 +171,7 @@ output at each step:
 - **php and web need SETUID/SETGID add-backs (deduced
   during the shakedown; execution-proven by the
   confirmation run).**
+  Both services run a master
   process that drops to www-data workers; under
   `cap_drop: ALL` with no add-back, the setuid call has no
   privilege behind it. The db service already carries these
