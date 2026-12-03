@@ -17,6 +17,11 @@ chmod 600. The pattern per project:
 - **pihole**: a `.env` copied from `pi_dns_env.example`, holding the
   image pins (PIHOLE_TAG, UNBOUND_TAG) and PIHOLE_API_PASSWORD.
   Compose refuses to render until both tags are pinned.
+- **telltale**: a `.env` copied from `telltale_env.example`, holding
+  the one image pin (TELLTALE_TAG). Compose refuses to start until
+  the tag is pinned. The config itself is committed (`telltale.toml`,
+  with the Mode B alternate `telltale-modeb.toml` alongside) and
+  bind-mounted read-only; state lives in the `telltale_data` volume.
 - **gitea**: a `.env` copied from `gitea_env.example`, holding
   GITEA_SECRET_KEY and GITEA_INTERNAL_TOKEN, plus GITEA_DOMAIN and
   GITEA_ROOT_URL. Compose refuses to start until both secrets are set.

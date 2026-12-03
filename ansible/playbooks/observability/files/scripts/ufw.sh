@@ -22,6 +22,10 @@ ufw allow from "$LAN" to any port 8081 proto tcp comment 'ntfy'
 # Grafana (on-demand sessions) — LAN
 ufw allow from "$LAN" to any port 3002 proto tcp comment 'grafana on-demand'
 
+# DNS (warm-spare Pi-hole + Unbound) — LAN
+ufw allow from "$LAN" to any port 53 proto tcp comment 'dns tcp'
+ufw allow from "$LAN" to any port 53 proto udp comment 'dns udp'
+
 # NOT opened: 9093 (alertmanager) and 9115 (blackbox) — loopback-bound by unit config.
 ufw --force enable
 ufw status verbose

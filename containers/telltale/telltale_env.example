@@ -1,0 +1,5 @@
+# cp telltale_env.example .env && chmod 600 .env && fill values. NEVER commit .env.
+# Verify current stable tags before pinning (no :latest on the DNS plane):
+#   telltale releases: https://github.com/paimonsoror/telltaledns/releases
+# The image is GHCR-only; there is no Docker Hub listing.
+TELLTALE_TAG=

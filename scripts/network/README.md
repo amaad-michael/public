@@ -32,25 +32,28 @@ the 10-second SSH check is logged as an error and skipped. Several checks are RH
 
 ## 🛠️ Host firewall setup scripts
 
-Both scripts run once on the host itself, as root. Both are
-idempotent: re-running leaves the same rules in place.
+The per-host firewall scripts are the operational set: one script per
+host, run once on the host itself, as root. Each is idempotent:
+re-running leaves the same rules in place. These are the same scripts
+kept locally with the homelab firewall guide; the repo copy is the
+canonical one.
 
-| Script | Host | Firewall | LAN-only ports opened |
+| Script | Host | Firewall | Policy summary |
 | --- | --- | --- | --- |
-| `gpu_box_firewall_setup-v1.1.sh` | GPU box (Nobara) | firewalld, zone `home` | 22 (SSH), 11434 (Ollama), 3000 (Open WebUI), 9090 (Cockpit) |
-| `optiplex_firewall_setup-v1.1.sh` | OptiPlex (apt-based) | UFW | 22 (SSH), 8080 (llama-server), 9090 (Cockpit) |
+| `pi0_firewall_setup-v1.1.sh` | pi0 | UFW | DNS pair host: LAN DNS in, default deny in/out with a scoped egress allowlist |
+| `pi1_firewall_setup-v1.1.sh` | pi1 | firewalld | Gitea host: 3000/2222 from the LAN, node_exporter 9100 to neo1 (.105) only |
+| `pi2_firewall_setup-v1.1.sh` | pi2 | UFW | MariaDB host: 3306 from the LAN, scoped egress allowlist |
+| `pi3_firewall_setup-v1.0.sh` | pi3 | firewalld | LAMP/Jenkins host: 80/443/8080 from the LAN, 9100 to .105 only |
+| `pi4_firewall_setup-v1.1.sh` | pi4 | UFW | DNS pair host: LAN DNS in, scoped egress allowlist |
+| `neo1_firewall_setup-v1.0.sh` | neo1 | UFW | Observability host: 53/3000/9090/9093/9095 from the LAN, scoped egress allowlist |
+| `cpu_llm_firewall_setup-v1.1.sh` | OptiPlex (cpu-llm) | UFW | 8080/9090 from the LAN, 9100 to .105 only, defaults set before the SSH rule |
+| `gpu_llm_firewall_setup-v1.0.sh` | GPU box (gpu-llm) | firewalld | 8080/11434/8888/9090 from the LAN, 9100 to .105 only |
 
-- `gpu_box_firewall_setup-v1.1.sh` installs firewalld if missing,
-  enables it, binds the source subnet 192.168.0.0/24 to the `home`
-  zone, adds the four ports as permanent rules, reloads, and prints
-  the resulting zone state. Log:
-  `/var/log/gpu-box-firewall-setup.log`.
-- `optiplex_firewall_setup-v1.1.sh` installs UFW if missing, enables
-  it, and adds one allow rule per port scoped to 192.168.0.0/24. Log:
-  `/var/log/optiplex-firewall-setup.log`.
-
-The port sets are fixed in each script; edit the `PORTS` or `RULES`
-array before running if a host's services differ.
+The two workstation scripts replace the earlier `gpu_box` and
+`optiplex` setup scripts, whose port sets had drifted from the hosts
+they described (a port labeled for a service that lives elsewhere, and
+node_exporter missing). The rule sets are fixed in each script; review
+a script before running it on its host.
 
 ## fleet_firewall.sh
 
