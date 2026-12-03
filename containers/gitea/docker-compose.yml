@@ -31,7 +31,7 @@ services:
       - GITEA__server__ROOT_URL=${GITEA_ROOT_URL:-http://localhost:3003/}
     volumes:
       - gitea_data:/data
-      - ./app.ini:/data/gitea/conf/app.ini:ro
+      - ./app.ini:/data/gitea/conf/app.ini:Z
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -41,14 +41,12 @@ services:
       - CHOWN
       - SETUID
       - SETGID
-    read_only: true
     tmpfs:
       - /tmp
     deploy:
       resources:
         limits:
           cpus: '0.5'
-          memory: 512M
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/healthz"]
       interval: 30s
