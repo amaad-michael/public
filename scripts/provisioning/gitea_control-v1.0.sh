@@ -186,7 +186,10 @@ confirm_uninstall() {
     local reply=""
     echo ""
     echo "Type the word '${CONFIRM_TOKEN}' to proceed with the uninstall:"
-    if [ -r /dev/tty ]; then
+    # [ -r /dev/tty ] is true even with no controlling terminal (the
+    # device node always exists and is readable), which made the stdin
+    # fallback below dead code. Test that the terminal actually opens.
+    if ( exec </dev/tty ) 2>/dev/null; then
         read -r reply < /dev/tty || reply=""
     else
         read -r reply || reply=""

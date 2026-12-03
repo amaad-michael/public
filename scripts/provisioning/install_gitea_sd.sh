@@ -154,19 +154,23 @@ EOF
     fi
 
     echo "==> [SD 2/4] fstab: noatime on /, retire flash swap (verified swap-in)..."
-    cp -a /etc/fstab "/etc/fstab.bak.$(date +%s)"
-    awk '
-        /^[[:space:]]*#/ { print; next }                 # comments untouched
-        NF >= 4 && $3 == "swap" { print "#" $0; next }   # retire disk swap
-        NF >= 4 && $2 == "/" && $4 !~ /noatime/ { $4 = $4",noatime" }
-        { print }
-    ' /etc/fstab > /etc/fstab.new
-    if findmnt --verify --tab-file /etc/fstab.new >/dev/null 2>&1; then
-        mv /etc/fstab.new /etc/fstab
-        echo "    fstab updated (noatime applies at next reboot)"
+    if [ -f /etc/fstab ]; then
+        cp -a /etc/fstab "/etc/fstab.bak.$(date +%s)"
+        awk '
+            /^[[:space:]]*#/ { print; next }                 # comments untouched
+            NF >= 4 && $3 == "swap" { print "#" $0; next }   # retire disk swap
+            NF >= 4 && $2 == "/" && $4 !~ /noatime/ { $4 = $4",noatime" }
+            { print }
+        ' /etc/fstab > /etc/fstab.new
+        if findmnt --verify --tab-file /etc/fstab.new >/dev/null 2>&1; then
+            mv /etc/fstab.new /etc/fstab
+            echo "    fstab updated (noatime applies at next reboot)"
+        else
+            rm -f /etc/fstab.new
+            echo "    NOTICE: staged fstab failed findmnt --verify — original kept, continuing"
+        fi
     else
-        rm -f /etc/fstab.new
-        echo "    NOTICE: staged fstab failed findmnt --verify — original kept, continuing"
+        echo "    NOTICE: no /etc/fstab on this system — fstab edits skipped (noatime and swap retirement are fstab-level changes); continuing"
     fi
 
     echo "==> [SD 3/4] journald: bounded persistent journal..."
@@ -184,11 +188,13 @@ EOF
     if systemctl enable tmp.mount 2>/dev/null; then
         systemctl start tmp.mount 2>/dev/null || true
         echo "    tmp.mount enabled"
-    elif ! grep -qE '^[^#]*\s/tmp\s+tmpfs' /etc/fstab; then
+    elif [ -f /etc/fstab ] && ! grep -qE '^[^#]*\s/tmp\s+tmpfs' /etc/fstab; then
         # size cap: Gitea archive generation is the main tenant; 512M is
         # ample and can't crowd the 3.7G-class Pi nodes.
         echo 'tmpfs /tmp tmpfs defaults,nosuid,nodev,size=512m 0 0' >> /etc/fstab
         echo "    fstab tmpfs entry added (mounts at next reboot)"
+    elif [ ! -f /etc/fstab ]; then
+        echo "    NOTICE: no /etc/fstab and tmp.mount unavailable — tmpfs /tmp not configured on this system shape"
     else
         echo "    /tmp already tmpfs-configured"
     fi

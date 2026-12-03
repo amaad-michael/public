@@ -28,7 +28,31 @@ read_only, no-new-privileges, resource limits).
    `/api/healthz`, then run the canary in the Verification section.
 
 Gitea's own settings ship as `app.ini` in this folder, bind-mounted
-read-only into the container at `/data/gitea/conf/app.ini`.
+into the container at `/data/gitea/conf/app.ini`. The mount is
+writable on purpose: at startup the image writes the `.env` secrets
+into that file, and Gitea saves its generated JWT secret there — a
+read-only mount or a read-only rootfs stops the stack cold (the
+image's s6 supervision also needs a writable `/etc/s6`). Both were
+shipped defects until 2026-12-01, proven on pi1.
+
+### Podman on Rocky (the pi-class hosts)
+
+On the Rocky hosts `docker` is Podman's emulation shim and the
+stacks run rootful (`sudo podman-compose up -d`); rootless Podman's
+network sandbox cannot start containers there. Three host-side
+adjustments, all proven on pi1 on 2026-12-01:
+
+- Pull the image fully qualified (`docker.io/gitea/gitea:1.26.4`) —
+  Rocky's unqualified search order tries the Red Hat registry first
+  and fails.
+- The `app.ini` bind needs the SELinux label and the container's
+  ownership: add `:Z` to the bind in your local copy and
+  `chown 1000:1000 app.ini` (the container's git user is uid 1000;
+  the host user usually is not).
+- On hosts booted with `cgroup_disable=memory` (the Pi fleet),
+  delete the `memory: 512M` limit line from your local copy — the
+  runtime refuses any memory setting at all there. The limit stays
+  in the repo copy for hosts with a memory controller.
 
 ## Mirrors
 
