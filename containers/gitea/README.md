@@ -5,7 +5,7 @@ so the code survives a GitHub outage, lockout, or deletion. It is the
 container form of `scripts/provisioning/install_gitea.sh` — same
 version pin (1.26.4), same in-container ports (3000 web, 2222 built-in
 SSH), same SQLite posture, hardened the same way (cap_drop ALL,
-read_only, no-new-privileges, resource limits).
+no-new-privileges, resource limits).
 
 ## 🛠️ Setup
 
@@ -49,10 +49,10 @@ adjustments, all proven on pi1 on 2026-12-01:
   ownership: add `:Z` to the bind in your local copy and
   `chown 1000:1000 app.ini` (the container's git user is uid 1000;
   the host user usually is not).
-- On hosts booted with `cgroup_disable=memory` (the Pi fleet),
-  delete the `memory: 512M` limit line from your local copy — the
-  runtime refuses any memory setting at all there. The limit stays
-  in the repo copy for hosts with a memory controller.
+- The shipped compose carries no memory limit: on hosts booted
+  with `cgroup_disable=memory` (the Pi fleet) the runtime refuses
+  any memory setting at all, so the limit was removed from the
+  repo copy entirely (the CPU limit stays).
 
 ## Mirrors
 
