@@ -1,8 +1,8 @@
-# Linux Laptop Prep Checklist: Coding Instructor and Linux Administrator
+# Linux Laptop Prep Checklist: Linux Administrator
 
-**Version:** 2.4
-**Date:** 2026-10-31
-**Scope:** Role-agnostic. Built for a personal Linux laptop that has to walk into either a classroom or a server environment and be ready, with personal and work life kept cleanly apart.
+**Version:** 2.5
+**Date:** 2026-12-02
+**Scope:** Role-agnostic. Built for a personal Linux laptop that has to walk into a server environment and be ready, with personal and work life kept cleanly apart.
 
 ---
 
@@ -12,13 +12,12 @@
 1. [2. Separation of lives](#2-separation-of-lives)
 1. [3. Security core](#3-security-core)
 1. [4. Linux administrator kit](#4-linux-administrator-kit)
-1. [5. Coding instructor kit](#5-coding-instructor-kit)
-1. [6. Developer environment](#6-developer-environment)
-1. [7. Communications](#7-communications)
-1. [8. Carry kit](#8-carry-kit)
-1. [9. Dry run before day one](#9-dry-run-before-day-one)
-1. [10. Ongoing hygiene](#10-ongoing-hygiene)
-1. [11. Automation: the setup script](#11-automation-the-setup-script)
+1. [5. Developer environment](#5-developer-environment)
+1. [6. Communications](#6-communications)
+1. [7. Carry kit](#7-carry-kit)
+1. [8. Dry run before day one](#8-dry-run-before-day-one)
+1. [9. Ongoing hygiene](#9-ongoing-hygiene)
+1. [10. Automation: the setup script](#10-automation-the-setup-script)
 
 ## 1. Base system
 
@@ -41,7 +40,7 @@
 
 The laptop is personal property doing professional work, so the walls matter more than the tools.
 
-- [ ] A separate local user account (or at minimum a separate browser profile and home-directory workspace) for work, so no personal files, photos, or logins are one misclick from a classroom projector or a screen share
+- [ ] A separate local user account (or at minimum a separate browser profile and home-directory workspace) for work, so no personal files, photos, or logins are one misclick from a screen share
 - [ ] Separate browser profile for work: no personal bookmarks, no personal saved logins, no personal history
 - [ ] Separate SSH key per role and per employer, generated for the purpose, never your personal homelab key
 - [ ] Separate git identity (name and email) configured per directory for work repos
@@ -72,55 +71,41 @@ The laptop is personal property doing professional work, so the walls matter mor
 - [ ] VPN client support sorted: WireGuard and OpenVPN configs import cleanly, and any employer-specific client is installed and launches
 - [ ] A local, offline copy of the documentation you reach for most (man pages cover most of it; add offline copies of anything web-only you depend on)
 
-## 5. Coding instructor kit
-
-- [ ] Presentation path tested end to end: laptop to projector or TV over HDMI and USB-C, at the room's resolution, with the desktop readable from the back row
-- [ ] A clean presentation desktop: notifications off or do-not-disturb set, no personal windows, wallpaper neutral
-- [ ] Terminal font and editor font sized for projection, high-contrast theme that survives a washed-out projector
-- [ ] A presentation clicker or the keyboard shortcuts to replace one
-- [ ] Local development environments installed and working offline, so a dead classroom network cannot kill a lesson: Python 3 with IDLE or a simple editor, a local JavaScript runtime (Node), and whatever block-based or beginner tools the curriculum uses, opened once and confirmed working without a connection
-- [ ] Demo projects and exercises stored locally, not only in a cloud drive, with a spare copy on the encrypted USB
-- [ ] One demo VM or container image pre-built with the class environment, so every session starts from the same known-good state and resets cleanly
-- [ ] Student-safe defaults: the work browser profile has no saved passwords, no autofill of personal details, and no personal tabs restored on launch
-- [ ] Screen recording or screenshot tool ready (for making recap material and for documenting a student's work)
-- [ ] A printed or offline copy of the day's lesson plan, because the projector, the network, and the laptop never all fail on different days
-
-## 6. Developer environment
+## 5. Developer environment
 
 - [ ] Editor configured and identical in feel to your main machine (keybindings, theme, extensions exported or synced)
-- [ ] Language toolchains installed for what you teach and what you administer: Python, Node, and current shell tooling at minimum
+- [ ] Language toolchains installed for what you administer: Python, Node, and current shell tooling at minimum
 - [ ] git configured with the work identity for work directories and your personal identity elsewhere (conditional includes, not one global identity)
 - [ ] GitHub (or the employer's forge) access tested: key uploaded, clone over SSH confirmed working
 - [ ] GitHub CLI (gh) installed and authenticated (`gh auth login`), so pull requests can be opened from the terminal
 - [ ] A scratch directory habit for experiments, so demos and tests never land in real project trees
 
-## 7. Communications
+## 6. Communications
 
 - [ ] Headset with a microphone you have heard a recording of; the laptop's built-in mic is the backup, not the plan
 - [ ] Webcam tested in the actual apps you will use, with a background that is neutral and unrevealing
 - [ ] Zoom, Teams, and Meet all launch in the work browser profile or their apps, signed in to the work accounts only
 - [ ] Calendar access for the work schedule set up, with personal calendar details not exposed in return
 
-## 8. Carry kit
+## 7. Carry kit
 
 - [ ] Charger plus one spare cable
-- [ ] Wireless mouse (presenting and teaching from a trackpad all day is needless wear)
+- [ ] Wireless mouse (a full day on a trackpad is needless wear)
 - [ ] HDMI cable and USB-C to HDMI adapter, even if the room "has them"
 - [ ] Power bank sized for the laptop, or at minimum for the phone that becomes the emergency hotspot
-- [ ] Phone hotspot plan confirmed working; it is the backup network for both roles
-- [ ] A few blank USB drives for handing files to students or pulling logs off an isolated machine
+- [ ] Phone hotspot plan confirmed working; it is the backup network
+- [ ] A few blank USB drives for handing files to a colleague or pulling logs off an isolated machine
 
-## 9. Dry run before day one
+## 8. Dry run before day one
 
-- [ ] Present a full practice lesson or demo to an empty room: projector, fonts, demo environment, offline mode all exercised at once
 - [ ] SSH into a test host using only the work key and the Proton Pass agent, exactly as you would on the job
 - [ ] Run one real admin task end to end (an Ansible playbook against the sandbox VM) to prove the toolchain, not just its installation
 - [ ] Restore one file from the backup
-- [ ] Time a cold start: bag packed to logged in and presenting, so the first real morning has no surprises
+- [ ] Time a cold start: bag packed to logged in and working, so the first real morning has no surprises
 
-## 10. Ongoing hygiene
+## 9. Ongoing hygiene
 
-- [ ] Weekly updates on a schedule that is never the morning of a teaching or on-call day
+- [ ] Weekly updates on a schedule that is never the morning of an on-call day
 - [ ] Work folder reviewed monthly: anything that belongs to an employer is where it should be, and nothing personal has drifted in
 - [ ] Keys and credentials rotated when an engagement ends; the per-role keys from section 2 get revoked and deleted, not just abandoned
 - [ ] On exit from any role: employer data wiped from the work folder and the encrypted USB, access confirmed closed, and the separation from section 2 is what makes this a ten-minute job
@@ -128,9 +113,9 @@ The laptop is personal property doing professional work, so the walls matter mor
 
 ---
 
-## 11. Automation: the setup script
+## 10. Automation: the setup script
 
-The state this checklist describes can be produced from the command line for every item that is CLI-able. The script below does it: it creates the michael and michael-work accounts, installs the admin and instructor tooling, wires the per-role SSH and git separation, sets the screen lock and the host firewall, and prints whatever still needs hands, hardware, or a sign-in as a manual list at the end. Version 1.7 of the script installs the GitHub CLI from section 6 (a per-distro package install; GitHub's own repo is the RHEL-family fallback, and the sign-in stays a manual step), sets persistent journaling and the fleet personalization from section 1, and installs the two vendor applications from sections 3 and 10, each by the vendor's own distribution method. Proton Pass has no repository: the script reads Proton's version feed, takes the newest Stable release at full rollout, verifies the package's SHA512 checksum against the feed, and only then installs it; the sign-in and the SSH agent setup stay manual (see the companion handoff). Proton VPN is not this script's job anymore: the new-box workflow's own Proton step installs it on every workstation before the role prep runs, from Proton's own repository on Debian/Ubuntu and Fedora, with the manual WireGuard path on RHEL-family systems, where Proton publishes no app; the sign-in stays manual (version 1.9 note below). TickTick has no repository either: the script downloads from TickTick's official version-less endpoint, the same one the download page uses. Both install through the distro package manager, so dependencies resolve instead of failing the way the vendors' bare dpkg -i and rpm -i instructions can. One vendor collision is handled on the RPM side: the Proton Pass and TickTick RPMs both ship the same /usr/lib/.build-id debug symlinks with different targets (both apps are built on the stock Electron binary), so rpm refuses the second install; the script pulls the package's dependencies with dnf and retries with rpm --replacefiles, which changes only which app the debug links point at. Run it on the laptop as root: `sudo ./laptop_role_prep_setup-v2.0.sh`. The same script ships as a standalone file, laptop_role_prep_setup-v2.0.sh, byte-identical to the block below; the standalone is the copy to take to the laptop.
+The state this checklist describes can be produced from the command line for every item that is CLI-able. The script below does it: it creates the michael and michael-work accounts, installs the admin tooling, wires the per-role SSH and git separation, sets the screen lock and the host firewall, and prints whatever still needs hands, hardware, or a sign-in as a manual list at the end. Version 1.7 of the script installs the GitHub CLI from section 5 (a per-distro package install; GitHub's own repo is the RHEL-family fallback, and the sign-in stays a manual step), sets persistent journaling and the fleet personalization from section 1, and installs the two vendor applications from sections 3 and 9, each by the vendor's own distribution method. Proton Pass has no repository: the script reads Proton's version feed, takes the newest Stable release at full rollout, verifies the package's SHA512 checksum against the feed, and only then installs it; the sign-in and the SSH agent setup stay manual (see the companion handoff). Proton VPN is not this script's job anymore: the new-box workflow's own Proton step installs it on every workstation before the role prep runs, from Proton's own repository on Debian/Ubuntu and Fedora, with the manual WireGuard path on RHEL-family systems, where Proton publishes no app; the sign-in stays manual (version 1.9 note below). TickTick has no repository either: the script downloads from TickTick's official version-less endpoint, the same one the download page uses. Both install through the distro package manager, so dependencies resolve instead of failing the way the vendors' bare dpkg -i and rpm -i instructions can. One vendor collision is handled on the RPM side: the Proton Pass and TickTick RPMs both ship the same /usr/lib/.build-id debug symlinks with different targets (both apps are built on the stock Electron binary), so rpm refuses the second install; the script pulls the package's dependencies with dnf and retries with rpm --replacefiles, which changes only which app the debug links point at. Run it on the laptop as root: `sudo ./laptop_role_prep_setup-v2.1.sh`. The same script ships as a standalone file, laptop_role_prep_setup-v2.1.sh, byte-identical to the block below; the standalone is the copy to take to the laptop.
 
 Version 1.4 (2026-10-30) fixes two defects the first real-metal run, on the travel laptop the same day, exposed. Distro detection no longer treats every dnf-family system whose ID is not exactly "fedora" as RHEL-family: an exact RHEL-family ID (rhel, rocky, almalinux, centos) decides first, because Rocky declares fedora in its ID_LIKE, and a derivative under its own ID is judged by its declared lineage, so Nobara (ID nobara, ID_LIKE fedora) is Fedora-family and gets zenmap, Python IDLE, flameshot, and virt-manager instead of the RHEL-family substitutions. And the account and group changes now check their results: account creation and the docker, libvirt, and optional sudo-group adds report a warning when they fail, never a done line. On a first run the package phase precedes account creation, so those group adds land on a re-run; the report now says so instead of claiming memberships that do not exist yet.
 
@@ -170,12 +155,16 @@ Runner version 1.5 (2026-10-31) adds a guided launch to the new-box workflow, an
 
 The runner version 1.5 changes were verified on 2026-10-31 by driving the shipped runner in stub harnesses inside the Rocky 10 tree (the sibling step scripts stubbed to log their calls; the runner's own Proton and desktop steps executing against that tree). The no-guided regression ran 27 of 27 cases byte-identical between versions 1.4 and 1.5 (stdout, stderr, exit code, and the stub call log, across both laptop legs, the flag and usage-error matrix, dry-run, the GPU form, and every server form), with the only raw differences being the harness tree path and the runner's own versioned filename in the usage line; the usage text itself is unchanged. A pty harness (a real controlling terminal, scripted keystrokes) ran 87 of 87 checks: the desktop panel and the TERM=dumb plain prompts byte-identical between versions under identical keystrokes (the refactor proof for the shared panel machinery), the full guided walk (form, designation, desktop panel, summary, Run) producing a stub call log byte-identical to the equivalent fully flagged run and a post-panel transcript identical to that run's, a guided server run likewise identical to the flagged server run, a fully flagged guided run showing only the summary with every frame line at the panel's width, partial flags asking only the open questions, cancels at the first panel and at the summary running nothing, Ctrl-C mid-walk exiting 130 with the cursor restored, a guided dry run executing nothing, TERM=dumb with open choices stopping at exit 2, and a server pick in the form panel paired with --work refused with the flag form's own message. Six off-terminal guided checks (choices open stopping at exit 2 with nothing run; determined invocations, laptop, server, and a duplicated --guided, byte-identical to their flag paths; --guided followed by a form word a plain usage error) passed 6 of 6. bash -n and ShellCheck are clean, and markdownlint is clean on this checklist and the workstation README. A live run of the version 1.5 workflow on real hardware is the remaining proof and had not happened when this version was cut.
 
+Version 2.1 of the script and 2.5 of this checklist (2026-12-02) remove the coding instructor role at Michael's direction: the teaching is gone, so the role, its kit, and its tooling leave the prep. Section 5 (the coding instructor kit) is deleted and the sections after it renumber; the script's instructor block, which installed Python IDLE and flameshot, is removed with it, and every live checklist reference in the script follows the new numbering. The title and scope now name the Linux administrator role alone. The dated version notes above stand as written: they record what the earlier versions did, the instructor kit included, and rewriting them would falsify the record.
+
+The version 2.1 changes were verified on 2026-12-02 in-session: the edited script is bash -n and ShellCheck clean; its Packages step, extracted verbatim and run with stubbed package managers on both family branches, installs the core, GitHub CLI, and administrator sets under the new section references and makes no IDLE or flameshot call; the embedded copy in this checklist is byte-identical to the standalone file; a grep audit finds no instructor, teaching, classroom, or student content outside the dated version history and these removal notes; and markdownlint is clean on this checklist and the workstation README. A live run of version 2.1 on a fresh machine is the remaining proof and had not happened when this version was cut.
+
 ```bash
 #!/usr/bin/env bash
-# laptop_role_prep_setup-v2.0.sh
+# laptop_role_prep_setup-v2.1.sh
 #
-# Produce the desired state from "Linux Laptop Prep Checklist: Coding
-# Instructor and Linux Administrator" (linux-laptop-role-prep-checklist)
+# Produce the desired state from "Linux Laptop Prep Checklist: Linux
+# Administrator" (linux-laptop-role-prep-checklist)
 # for every item that can be done from the command line. Items that need
 # hardware, a GUI session, a vendor sign-in, or a human decision are NOT
 # faked: they are collected and printed as a manual list at the end.
@@ -240,7 +229,7 @@ step() { printf '\n== %s ==\n' "$*"; }
 # ---------------------------------------------------------------------------
 
 if [[ ${EUID} -ne 0 ]]; then
-    say "This script must run as root: sudo ./laptop_role_prep_setup-v2.0.sh"
+    say "This script must run as root: sudo ./laptop_role_prep_setup-v2.1.sh"
     exit 1
 fi
 
@@ -290,7 +279,7 @@ INTERACTIVE=0
 [[ -t 0 ]] && INTERACTIVE=1
 
 # ---------------------------------------------------------------------------
-# Package installation (checklist sections 4, 5, 6)
+# Package installation (checklist sections 4, 5)
 # ---------------------------------------------------------------------------
 
 # install_pkgs <pkg...>: try the batch; on failure retry one by one so a
@@ -322,13 +311,13 @@ if [[ "${FAMILY}" == "apt" ]]; then
     apt-get update >/dev/null 2>&1 || warn_item "apt-get update failed (offline?); installs may fail"
 fi
 
-# Core + developer toolchains (sections 4 and 6): git, tmux, Python, Node.
+# Core + developer toolchains (sections 4 and 5): git, tmux, Python, Node.
 if [[ "${FAMILY}" == "dnf" ]]; then
     install_pkgs git tmux python3 nodejs man-db man-pages
 else
     install_pkgs git tmux python3 nodejs man-db manpages
 fi
-done_item "core tooling installed: git, tmux, python3, nodejs, man pages (checklist 4, 6)"
+done_item "core tooling installed: git, tmux, python3, nodejs, man pages (checklist 4, 5)"
 
 # GitHub CLI (gh): pull requests from the terminal, git's companion
 # for the landing workflow. Fedora carries gh in the standard repos
@@ -340,7 +329,7 @@ done_item "core tooling installed: git, tmux, python3, nodejs, man pages (checkl
 # scripted; the manual item below carries it on every run.
 install_pkgs gh
 if command -v gh >/dev/null 2>&1; then
-    done_item "github cli installed: $(gh --version 2>/dev/null | head -1) (checklist 6)"
+    done_item "github cli installed: $(gh --version 2>/dev/null | head -1) (checklist 5)"
 elif [[ "${FAMILY}" == "dnf" && "${RHELISH}" == "1" ]]; then
     if ! dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo >/dev/null 2>&1; then
         dnf install -y dnf-plugins-core >/dev/null 2>&1 || true
@@ -348,14 +337,14 @@ elif [[ "${FAMILY}" == "dnf" && "${RHELISH}" == "1" ]]; then
     fi
     install_pkgs gh
     if command -v gh >/dev/null 2>&1; then
-        done_item "github cli installed from GitHub's package repo: $(gh --version 2>/dev/null | head -1) (checklist 6)"
+        done_item "github cli installed from GitHub's package repo: $(gh --version 2>/dev/null | head -1) (checklist 5)"
     else
         manual_item "GitHub CLI: install gh from https://cli.github.com (neither EPEL nor GitHub's repo yielded a package on this box)."
     fi
 else
     manual_item "GitHub CLI: install gh from https://cli.github.com (no package candidate on this distro)."
 fi
-manual_item "GitHub CLI: authenticate once per box (never scripted): gh auth login (GitHub.com, SSH, web browser), then gh auth status to verify (checklist 6)."
+manual_item "GitHub CLI: authenticate once per box (never scripted): gh auth login (GitHub.com, SSH, web browser), then gh auth status to verify (checklist 5)."
 
 # Linux administrator kit diagnostics (section 4) + Ansible.
 if [[ "${FAMILY}" == "dnf" ]]; then
@@ -364,24 +353,6 @@ else
     install_pkgs nmap tcpdump mtr-tiny dnsutils curl jq iperf3 smartmontools netcat-openbsd ansible
 fi
 done_item "admin diagnostics installed: nmap, tcpdump, mtr, dig, curl, jq, iperf3, smartmontools, nc, ansible (checklist 4)"
-
-# Instructor kit (section 5): Python IDLE + a screenshot tool. Verified
-# against the Rocky 10 + EPEL 10 indexes on 2026-10-18: the RHEL
-# family has no installable IDLE package (python3-idle does not exist
-# there, and EPEL's python3.13-idle currently requires an expat build
-# the 10.2 base repos do not ship yet) and no flameshot package at
-# all, so both become manual items there instead of failing the same
-# way on every run.
-if [[ "${FAMILY}" == "dnf" && "${RHELISH}" == "1" ]]; then
-    manual_item "Section 5: Python IDLE has no installable package on the RHEL family today (no python3-idle in the base repos; EPEL's python3.13-idle needs a base expat newer than the 10.2 repos ship)."
-    manual_item "Section 5: flameshot is not packaged for the RHEL family; use the desktop's built-in screenshot tool or pick one by hand."
-elif [[ "${FAMILY}" == "dnf" ]]; then
-    install_pkgs python3-idle flameshot
-    done_item "instructor tooling installed: Python IDLE, flameshot screenshot tool (checklist 5)"
-else
-    install_pkgs idle3 flameshot
-    done_item "instructor tooling installed: Python IDLE, flameshot screenshot tool (checklist 5)"
-fi
 
 # Applications (added at Michael's direction 2026-10-17): VLC media
 # player, Docker (apt family only), and Zenmap (the Nmap GUI). Package
@@ -441,8 +412,7 @@ fi
 # indexes: the full set exists on Fedora and on Ubuntu under the
 # names below (Ubuntu's firefox package is the snap-transitional
 # one; installing it is how Ubuntu ships Firefox). On the RHEL
-# family gtkhash, pychess, and luckybackup are not packaged (the
-# same Rocky 10 + EPEL 10 indexes that have no IDLE or flameshot),
+# family gtkhash, pychess, and luckybackup are not packaged,
 # so that family gets manual items for those three instead of the
 # same failed install on every run. Remmina is packaged for the
 # RHEL family but cannot install today (checked 2026-10-30): its
@@ -1016,7 +986,7 @@ setup_user() {
     local home="/home/${u}"
 
     # Work folder for the work account (checklist 2); scratch habit for
-    # both (checklist 6).
+    # both (checklist 5).
     as_user "${u}" mkdir -p "${home}/scratch"
     if [[ "${role}" == "work" ]]; then
         as_user "${u}" mkdir -p "${home}/work"
@@ -1098,14 +1068,14 @@ EOF
 setup_user "${WORK_USER}" work id_ed25519_work
 setup_user "${PERSONAL_USER}" personal id_ed25519_personal
 
-# Git identities (checklist 2 and 6): conditional includes, never one
+# Git identities (checklist 2 and 5): conditional includes, never one
 # global identity. Values only when configured at the top of this script.
 git_identity() {
     local u="$1" name="$2" email="$3"
     if [[ -n "${name}" && -n "${email}" ]]; then
         as_user "${u}" git config --global user.name "${name}"
         as_user "${u}" git config --global user.email "${email}"
-        done_item "${u}: git identity set (checklist 6)"
+        done_item "${u}: git identity set (checklist 5)"
     else
         manual_item "Set the git identity for ${u}:  sudo -u ${u} git config --global user.name '<name>' and user.email '<email>' (or fill the variables at the top of this script and re-run)"
     fi
@@ -1131,7 +1101,7 @@ else
 #     email =
 EOF
     fi
-    manual_item "Fill in the work git identity in ${WORK_HOME}/work/.gitconfig-work (checklist 2, 6)"
+    manual_item "Fill in the work git identity in ${WORK_HOME}/work/.gitconfig-work (checklist 2, 5)"
 fi
 as_user "${WORK_USER}" touch "${WORK_HOME}/.gitconfig"
 if ! grep -q 'gitconfig-work' "${WORK_HOME}/.gitconfig" 2>/dev/null; then
@@ -1140,12 +1110,12 @@ if ! grep -q 'gitconfig-work' "${WORK_HOME}/.gitconfig" 2>/dev/null; then
     path = ~/work/.gitconfig-work
 EOF
 fi
-done_item "${WORK_USER}: git conditional include wired for ~/work/ (checklist 2, 6)"
+done_item "${WORK_USER}: git conditional include wired for ~/work/ (checklist 2, 5)"
 
 manual_item "Section 2: the separate browser profile is automatic inside each separate account; sign the work account's browser into work only, never personal logins."
 manual_item "Section 3: sign in to Proton Pass and set up the SSH agent (companion handoff: proton-pass-ssh-handoff), then import the two new keys into the vault."
 manual_item "Section 3: prepare an encrypted (LUKS) USB drive for restricted environments; needs the physical drive."
-manual_item "Sections 5/7/8: presentation path, headset/webcam checks, and the physical carry kit are hands-on; run the section 9 dry run before day one."
+manual_item "Sections 6/7: headset/webcam checks and the physical carry kit are hands-on; run the section 8 dry run before day one."
 
 # ---------------------------------------------------------------------------
 # Final report
@@ -1175,5 +1145,3 @@ done
 say ""
 say "Re-running this script is safe; it converges to the same state."
 ```
-
-*Companion records: proton-pass-ssh-handoff-v1.0.md (open item [ee7f5b] on the action board), ansible-hosts-inventory (homelab reference), the public repo at github.com/amaad-michael/public (toolkit and playbooks source); laptop_role_prep_setup-v2.0.sh, the standalone form of the section 11 script (byte-identical; the two files travel together).*

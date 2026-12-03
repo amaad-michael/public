@@ -481,6 +481,27 @@ session_file_for() {
     return 1
 }
 
+# snapper_present: the rollback advice depends on it. Ludora
+# snapshots dnf transactions through snapper; Fedora and Nobara
+# do not unless snapper was set up by hand, so the advice must
+# name the recovery path that actually exists on THIS system.
+snapper_present() { command -v snapper >/dev/null 2>&1; }
+
+# rollback_advice: the recovery path for a removal, printed in
+# the plan. The closing messages carry the same branch.
+rollback_advice() {
+    if snapper_present; then
+        say "Rollback, if the removal misbehaves: dnf on this system"
+        say "snapshots every transaction (snapper); boot the pre-removal"
+        say "snapshot from the GRUB menu, or run: sudo snapper rollback"
+    else
+        say "Rollback, if the removal misbehaves: this system has no"
+        say "snapper, so dnf took no snapshot of this run. Your own"
+        say "backup is the recovery path; reinstalling a removed"
+        say "desktop's group is the lighter fix for most failures."
+    fi
+}
+
 # ---------------------------------------------------------------------------
 # Plan and confirmation
 # ---------------------------------------------------------------------------
@@ -517,9 +538,7 @@ print_plan() {
         n=$((n+1))
         say "Step ${n}: verify the targets are gone and the protected desktops remain"
         say ""
-        say "Rollback, if the removal misbehaves: dnf on Ludora snapshots"
-        say "every transaction automatically; boot the pre-removal snapshot"
-        say "from the GRUB menu, or run: sudo snapper rollback"
+        rollback_advice
     fi
     say ""
     say "Untouched either way: the protected desktops (${PROTECTED[*]}),"
@@ -835,7 +854,11 @@ if [[ ${#ACTIVE_TARGETS[@]} -gt 0 ]]; then
         core="$(de_field "${t}" core)"
         if [[ -n "${core}" ]] && pkg_installed "${core}"; then
             warn_item "$(de_field "${t}" label) core package (${core}) is STILL installed; the removal did not fully take"
-            manual_item "Inspect the dnf output above for [${t}]; the automatic dnf snapshot from this run is the rollback if the system misbehaves."
+            if snapper_present; then
+                manual_item "Inspect the dnf output above for [${t}]; the automatic dnf snapshot from this run is the rollback if the system misbehaves."
+            else
+                manual_item "Inspect the dnf output above for [${t}]; this system has no snapper snapshot of this run, so your own backup is the rollback if the system misbehaves."
+            fi
         else
             done_item "$(de_field "${t}" label) is removed"
         fi
@@ -855,8 +878,14 @@ say ""
 if [[ ${#ACTIVE_TARGETS[@]} -gt 0 ]]; then
     say "Removal complete. Reboot into the updated system:"
     say "  sudo reboot"
-    say "If anything is wrong, boot the snapshot dnf took of this run"
-    say "from the GRUB menu, or roll back with: sudo snapper rollback"
+    if snapper_present; then
+        say "If anything is wrong, boot the snapshot dnf took of this run"
+        say "from the GRUB menu, or roll back with: sudo snapper rollback"
+    else
+        say "If anything is wrong, this system has no snapper snapshot of"
+        say "this run; restore from your own backup, or reinstall the"
+        say "removed desktop's group."
+    fi
 else
     say "Setup complete; nothing was removed. Reboot when ready:"
     say "  sudo reboot"

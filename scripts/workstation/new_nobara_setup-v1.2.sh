@@ -51,7 +51,7 @@ for card in /sys/class/drm/card*/device/uevent; do
             if [ -f "$card_path/vendor" ]; then
                 vendor=$(cat "$card_path/vendor")
                 # AMD vendor ID: 0x1002
-                if [ "$vendor" = "0x00001002" ]; then
+                if [ "$vendor" = "0x1002" ]; then
                     # Prefer discrete GPU over iGPU by checking device class
                     if [ -f "$card_path/class" ]; then
                         class=$(cat "$card_path/class")
@@ -148,7 +148,7 @@ echo ""
 # --- Step 2: Install Cinnamon ---
 echo "--> Installing the Cinnamon Desktop Environment..."
 echo "This step will download and install many packages."
-if ! dnf groupinstall @cinnamon-desktop -y; then
+if ! dnf install -y @cinnamon-desktop; then
     echo "Error: Failed to install the Cinnamon Desktop group. Please check the output above for errors."
     exit 1
 fi

@@ -2,7 +2,7 @@
 # role_prep_preflight.snippet.sh
 #
 # A pre-flight settings review panel for laptop-role-prep-setup
-# (built against version 2.0). NOT a standalone script: this file
+# (built against version 2.1). NOT a standalone script: this file
 # defines one function, role_prep_preflight, and does nothing else.
 # Sourcing it is inert (no output, no variables set, safe to source
 # twice); executing it is pointless. The maintainer of the setup
@@ -18,7 +18,7 @@
 # had been edited into the Configuration block by hand.
 #
 # Variable contract (names and defaults from the Configuration
-# block of laptop_role_prep_setup-v2.0.sh):
+# block of laptop_role_prep_setup-v2.1.sh):
 #
 #   WORK_USER           michael-work                          (value)
 #   PERSONAL_USER       michael                               (value)
