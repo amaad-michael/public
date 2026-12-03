@@ -342,3 +342,15 @@ to skip it explicitly. Container removal is existence-based (the
 updater removes only running containers, so a stopped container
 would make its `docker run` fail; the playbook removes a stopped
 container too and proceeds).
+
+## Btrfs scrub setup
+
+`btrfs-scrub-setup-v1.0.sh` sets up a monthly Btrfs scrub timer for
+every Btrfs filesystem on the host, one scrub per filesystem
+(subvolume mounts sharing a device are deduplicated). Where the
+distribution ships `btrfs-scrub@.timer` (Fedora/Nobara do) it
+enables that unit per filesystem, with an optional `--day N`
+drop-in to stagger hosts; where it does not, the script installs
+its own fallback service/timer pair. `--dry-run` prints every
+change without making one, `--status` reports each filesystem's
+scrub state, and re-running is idempotent.

@@ -12,7 +12,7 @@ This script is designed to operate distinctly from your synchronization engine (
 
 ---
 
-## 🛠️ Installation
+## Installation
 
 Save the script to a secure execution path (e.g., /usr/local/bin/ or /opt/scripts/) and make it executable:
 
@@ -20,7 +20,7 @@ chmod +x backup_integrity_tool-v1.sh
 
 ---
 
-## 🔧 Usage
+## Usage
 
 ./backup_integrity_tool-v1.sh [COMMAND] [TARGET_DIRECTORY]
 
@@ -43,7 +43,7 @@ Result: Creates /mnt/offsite-drive/manifest-YYYYMM.sha256 containing the hashes 
 
 ### 2. Verifying a Manifest (Auditing State)
 
-Execute this during your semiannual rotation to audit a drive:
+Execute this during your quarterly rotation to audit a drive:
 
 /opt/scripts/backup_integrity_tool-v1.sh verify /mnt/offsite-drive
 
