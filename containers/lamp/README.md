@@ -75,5 +75,5 @@ configs (`./httpd/httpd.conf`, `./httpd/lamp.conf`) from the
 host. On Rocky, SELinux will deny the containers access to
 those mounts until they are relabeled (`:Z`). See "Running
 these stacks on Rocky with Podman" in the containers README
-for the full picture; that section is untested until the pi3
-shakedown.
+for the full picture; that section records the 2026-12-01 pi3
+shakedown, which used this stack as its vehicle.

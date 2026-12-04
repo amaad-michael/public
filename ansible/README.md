@@ -2,7 +2,8 @@
 
 Ansible content for the homelab fleet: pi0 to pi4 plus neo1, in the
 `hosts` inventory (groups `pi_all`, `pi_debian`, `pi_rhel`, `pi_dns`,
-`pi_monitoring`, `pi_lamp`; `ansible_user` is michael). `ansible.cfg`
+`pi_monitoring`, `pi_lamp`, plus the LLM host groups `llm_servers`,
+`llm_debian`, `llm_fedora`; `ansible_user` is michael). `ansible.cfg`
 points at that inventory by default. Collection requirements are in
 `requirements.yml` (community.docker, community.general, ansible.posix):
 
@@ -43,9 +44,10 @@ Playbooks are grouped by job under `playbooks/`. Most groups have a README that 
   [gpu_box_llm_setup-v2.3.md](playbooks/llm/gpu_box_llm_setup-v2.3.md)
   and [optiplex_llm-v2.4.md](playbooks/llm/optiplex_llm-v2.4.md).
 - [maintenance](playbooks/maintenance/README.md): fleet upkeep
-  playbooks: installs, rollouts, and recurring maintenance that do
-  not belong to a single service (today: the node_exporter fleet
-  rollout).
+  and patching: installs, rollouts, and recurring maintenance that
+  do not belong to a single service (today: the node_exporter fleet
+  rollout), plus maintenance patching for the fleet, Nobara, and
+  the Pi-hole hosts, driven by `scripts/run_maintenance.sh`.
 - [monitoring](playbooks/monitoring/README.md): the deploy playbook
   for the Extended Observability Stack (formerly the standby
   monitoring stack) in `containers/monitoring/`
@@ -57,9 +59,6 @@ Playbooks are grouped by job under `playbooks/`. Most groups have a README that 
 - [ops_toolkit](playbooks/ops_toolkit/README.md): installs the Ops
   Toolkit's six job scripts, its configuration, and its systemd
   timer/service pairs onto a target host.
-- [maintenance](playbooks/maintenance/README.md): maintenance patching for the
-  fleet, Nobara, and the Pi-hole hosts, driven by
-  `scripts/run_maintenance.sh`.
 - [motd](playbooks/motd/): login banners (fastfetch on login), plus
   the hosts file and MOTD updater. Small enough to read directly;
   no group guide.

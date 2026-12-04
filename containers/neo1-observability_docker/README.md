@@ -98,9 +98,11 @@ enforces both properties.
 - ntfy `template=alertmanager` — the pinned ntfy (v2.32.0) is current;
   if rendering misbehaves, the fallback is raw JSON (drop the query
   param in configs/alertmanager.yml).
-- Fleet node_exporter rollout to pi0–pi4 (targets are hot in
-  prometheus.yml — comment out per-node until deployed or NodeDown
-  fires immediately).
+- Fleet node_exporter rollout to pi0–pi4: done — the rollout
+  playbook ships in this repo
+  (`ansible/playbooks/maintenance/node_exporter_rollout/`) and the
+  exporters are deployed, so the hot targets in prometheus.yml are
+  served.
 - Post-tailnet migration: tighten ufw ntfy rule to 100.64.0.0/10.
 
 ## ⚖️ Docker vs native tradeoff (recorded)

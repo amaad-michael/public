@@ -10,6 +10,8 @@ Five Ansible deployments live in this folder. Two of them, the GPU box and the O
 | `llm_lb_setup.yml` | NanoPi board, nginx load balancer | This README |
 | `open_terminal_setup.yml` | GPU box, Open Terminal file service | This README |
 
+**Deployment status (2026-12-03):** the NanoPi inference pool is not deployed — the pool was dropped, and the local LLM roles live on the GPU box and the OptiPlex. The pool's scripts, playbooks, and container form are retained in the repo as built tooling.
+
 ## open_terminal_setup.yml
 
 The Ansible form of `scripts/llm/setup_open_terminal-v1.2.sh`: it prepares the host exactly as the script does (workspace and log directories at mode 0700, the workspace owned 1000:1000, the API key generated once at `/var/lib/open-terminal/api_key.txt`, mode 0600) and then deploys the same container with every hardening flag of the script's `docker run` — loopback-only publish on port 9000, read-only rootfs, `ipc: none`, sized tmpfs mounts, cap_drop ALL with SETUID/SETGID/CHOWN added back, no-new-privileges, 256 MB / 1 CPU / 50 PID limits, the curl healthcheck, and capped json-file logging. The compose form of the same deployment is `containers/open_terminal/`. The script's `--uninstall` (which also deletes the workspace, logs and API key) stays bash-only.

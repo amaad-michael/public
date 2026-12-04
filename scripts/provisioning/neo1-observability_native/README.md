@@ -102,4 +102,4 @@ form prints usage and exits 2, as before.
   up per your OpSec standard.
 - Post-FriendlyWrt/tailnet migration: tighten ufw.sh ntfy rule from
   LAN to tailnet CIDR (100.64.0.0/10).
-- Fleet node_exporter rollout (pi0–pi4) is an Ansible play away; the pi0–pi4 targets in prometheus.yml are already live (uncommented), so NodeDown fires for a node until its exporter is deployed.
+- Fleet node_exporter rollout (pi0–pi4): done. The rollout playbook ships in this repo (`ansible/playbooks/maintenance/node_exporter_rollout/`) and the exporters are deployed, so the live pi0–pi4 targets in prometheus.yml are served.

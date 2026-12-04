@@ -4,10 +4,12 @@ The Ansible install form for a primary-host Gitea, mirroring the
 bash pair `scripts/provisioning/install_gitea.sh` and
 `scripts/provisioning/post_setup_tighten_gitea.sh`.
 
-This is not the `containers/gitea/` project. That container is a
-pull-mirror instance with the web installer locked
-(`INSTALL_LOCK = true` in its `app.ini`): it exists to mirror the
-GitHub repos so the code survives a GitHub outage. The playbook below
+This is not the `containers/gitea/` project. That container is the
+cold-spare form of the same stack, with the web installer locked
+(`INSTALL_LOCK = true` in its `app.ini`): it is kept proven and
+stopped, ready to start if the primary host dies. The pull mirrors
+of the GitHub repos live on the native instance this playbook
+installs, not on the container. The playbook below
 installs the primary host — the place where repositories are created
 and pushed to — with the same version pin (Gitea 1.26.4), the same
 `git` system user, paths, seeded `app.ini`, and hardened systemd

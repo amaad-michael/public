@@ -2,7 +2,7 @@
 
 > **Frame generation for every game on Linux — native Vulkan, no Windows required.**
 
-This package gets lsfg-vk running on a **Nobara Linux** machine with an **AMD hybrid GPU setup** (integrated Radeon iGPU + discrete RX 9060 XT). It includes an automated install script and base configuration.
+This package gets lsfg-vk running on a **Nobara Linux** machine with a discrete **AMD RX 9060 XT**. It includes an automated install script and base configuration.
 
 ---
 
@@ -16,7 +16,6 @@ This package gets lsfg-vk running on a **Nobara Linux** machine with an **AMD hy
 1. [Configuration](#configuration)
 1. [Per-Game Profile Setup](#per-game-profile-setup)
 1. [Tuning Reference](#tuning-reference)
-1. [GPU Selection (Hybrid Setup)](#gpu-selection-hybrid-setup)
 1. [Troubleshooting](#troubleshooting)
 1. [Uninstall](#uninstall)
 1. [Resources](#resources)
@@ -112,12 +111,6 @@ Set these in **Steam → Right-click game → Properties → Launch Options**.
 ENABLE_LSFG=1 LSFG_MULTIPLIER=2 %command%
 ```
 
-### With explicit discrete GPU (if game defaults to iGPU)
-
-```
-DRI_PRIME=1 ENABLE_LSFG=1 LSFG_MULTIPLIER=2 %command%
-```
-
 ### With FPS cap (recommended to prevent screen tearing)
 
 ```
@@ -204,40 +197,6 @@ ps aux | grep -i "game_name"
 | Very high framerates (120+) | `3` | `0.65` | `true` |
 
 > ⚠️ `flow_scale` and `multiplier` hot-reload in real time. `pacing` changes require a game restart.
-
----
-
-## GPU Selection (Hybrid Setup)
-
-Your machine has two GPUs: the AMD Radeon iGPU (in the processor) and the discrete RX 9060 XT.
-
-### Check which GPU a game is using
-
-```bash
-glxinfo | grep "OpenGL renderer"
-```
-
-You want to see your **RX 9060 XT (Navi 44 / RDNA 4)** listed, not the integrated Radeon.
-
-### Force discrete GPU
-
-Add `DRI_PRIME=1` to the Steam launch options:
-
-```
-DRI_PRIME=1 ENABLE_LSFG=1 LSFG_MULTIPLIER=2 %command%
-```
-
-> 💡 Most games already default to the discrete GPU on Nobara. Only add `DRI_PRIME=1` if you confirm the iGPU is being used.
-
-### The `gpu` config option
-
-If you want to pin the frame generation to a specific GPU in the config:
-
-```toml
-[global]
-dll = "/path/to/Lossless.dll"
-gpu = "AMD Radeon RX 9060 XT"    # must match the card name exactly
-```
 
 ---
 

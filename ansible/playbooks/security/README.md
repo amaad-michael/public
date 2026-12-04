@@ -68,7 +68,7 @@ real hosts.
 ## 🔑 ssh_toolkit.yml
 
 The Ansible form of the SSH access toolkit in `scripts/security/`
-(`ssh-setup-new-box-v1.0.sh`, `send_keys.sh`,
+(`ssh_setup_new_box-v1.3.sh`, `send_keys.sh`,
 `setup_key_access.sh`, `add_known_hosts.sh`), in three plays:
 
 1. Controller (connection: local): keychain installed with the
