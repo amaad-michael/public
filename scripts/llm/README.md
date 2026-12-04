@@ -4,6 +4,8 @@ Shell installers for the local LLM stacks. Each targets one host. Three run as r
 Ansible playbooks and as container stacks; the table at the end maps
 the three forms so you can pick the right one.
 
+**Deployment status (2026-12-03):** the NanoPi inference pool is not deployed — the pool was dropped, and the local LLM roles live on the GPU box and the OptiPlex. The pool's scripts, playbooks, and container form are retained in the repo as built tooling.
+
 ## 📦 Contents
 
 - [gpu_box_llm_setup-v1.9.sh](#gpu_box_llm_setup-v19sh)

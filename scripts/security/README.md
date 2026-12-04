@@ -27,7 +27,8 @@ pre-publication repo scanner.
 Eight scripts across three variants, that take a fresh
 Debian-family or RHEL-family install to a hardened baseline. The
 conservative variant is the workflow default; the standard and
-conservative variants run to v1.2 and the legacy variant stops
+standard variant runs to v1.3, the conservative to v1.2, and the
+legacy variant stops
 at v1.1. All are run as root on
 the target, right after a clean install.
 
@@ -62,7 +63,7 @@ lockout pre-flight; its compensating controls are listed below.
   settings).
 - Creates the user `michael` if missing, with a NOPASSWD sudoers
   drop-in at `/etc/sudoers.d/michael`. Conservative v1.2 and
-  standard v1.2 also create the `ansible` user with its own
+  standard v1.3 also create the `ansible` user with its own
   NOPASSWD drop-in (the fleet default trio is root, michael,
   ansible). Conservative v1.2 additionally enables persistent
   journaling (`Storage=persistent`) and time synchronization;
@@ -71,7 +72,7 @@ lockout pre-flight; its compensating controls are listed below.
   `/etc/ssh/sshd_config.d/99-hardening.conf`, validates it with
   `sshd -t`, and restarts SSH. Login is restricted to `AllowUsers
   michael` in every variant (conservative v1.2 and standard
-  v1.2: `AllowUsers michael ansible`).
+  v1.3: `AllowUsers michael ansible`).
 - Configures the firewall as a whitelist with port 22 only: UFW
   (reset, default deny incoming) on Debian, firewalld (public zone,
   ssh service) on RHEL.

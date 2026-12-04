@@ -255,7 +255,7 @@ survey of every `containers/*/docker-compose.yml` on
 2026-10-31: backup_integrity, cockpit, cron_audit,
 firewall_audit, gitea, gpu_llm, health_smart, lamp, llm,
 monitoring, neo1-observability_docker, open_terminal,
-optiplex_llm, pihole. Stacks that use only named volumes and
+optiplex_llm, pihole, telltale. Stacks that use only named volumes and
 have no bind mounts to relabel: jenkins, ops_toolkit, scanner.
 
 Some bind mounts are special cases worth a second look before
@@ -280,10 +280,10 @@ inline, and the rest remain expectations, not known failures:
   Shakedown results); success path unverified at that writing
 - healthchecks (cockpit, gitea, gpu_llm, jenkins, lamp, llm,
   monitoring, neo1-observability_docker, open_terminal,
-  optiplex_llm, pihole)
+  optiplex_llm, pihole, telltale)
 - required-variable interpolation, `${VAR:?}` (gitea,
   gpu_llm, lamp, llm, monitoring, neo1-observability_docker,
-  open_terminal, pihole) — verified 2026-12-01
+  open_terminal, pihole, telltale) — verified 2026-12-01
 - `build:` sections (backup_integrity, cron_audit,
   firewall_audit, health_smart, lamp,
   neo1-observability_docker, ops_toolkit, scanner) —

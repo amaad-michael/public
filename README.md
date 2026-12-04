@@ -20,8 +20,9 @@ public/
 │                 # LLM, maintenance, monitoring, motd, neo1 observability,
 │                 # ops toolkit, Pi-hole, Proxmox, reboots, security, vuln,
 │                 # workstation
-├── containers/   # seventeen Docker Compose stacks: monitoring,
-│                 # Pi-hole + Unbound, Gitea, LAMP, Cockpit, LLM inference,
+├── containers/   # eighteen Docker Compose stacks: monitoring,
+│                 # Pi-hole + Unbound, TelltaleDNS, Gitea, LAMP, Cockpit,
+│                 # LLM inference,
 │                 # scanner, OptiPlex LLM, GPU LLM, neo1 observability
 │                 # (Docker), Jenkins, backup integrity, cron audit,
 │                 # firewall audit, health/SMART, Open Terminal, ops toolkit

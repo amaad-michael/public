@@ -1,8 +1,10 @@
-# gitea — self-hosted git mirror
+# gitea — self-hosted git server (cold-spare form)
 
-A single-container Gitea whose job is to pull-mirror the GitHub repos,
-so the code survives a GitHub outage, lockout, or deletion. It is the
-container form of `scripts/provisioning/install_gitea.sh` — same
+A single-container Gitea: the cold-spare form of the native
+deployment. The pull mirrors of the GitHub repos live on the native
+instance; this container is kept proven and stopped, ready to start
+if the primary host dies, and holds no mirrors. It is the container
+form of `scripts/provisioning/install_gitea.sh` — same
 version pin (1.26.4), same in-container ports (3000 web, 2222 built-in
 SSH), same SQLite posture, hardened the same way (cap_drop ALL,
 no-new-privileges, resource limits).
@@ -56,6 +58,11 @@ adjustments, all proven on pi1 on 2026-12-01:
 
 ## Mirrors
 
+Not on this instance, by decision (2026-12-01): the pull mirrors
+live on the native deployment, and this container is the cold
+spare. The stack is capable of holding mirrors — if you deploy a
+copy as a mirror host, the steps are these.
+
 In the web UI: **+ → New Migration**, paste a GitHub repo URL, and
 check **This repository will be a mirror**. Do this for each repo under
 github.com/amaad-michael and github.com/harborsonar worth surviving
@@ -77,7 +84,7 @@ Mirror the tighten scripts' canary discipline:
 1. Commit, push, and confirm the commit appears in the UI.
 
 If all four steps pass under the hardened profile, the stack is ready
-to hold mirrors.
+to serve as the cold spare.
 
 ## 💾 Backups
 
