@@ -36,10 +36,18 @@ from datetime import datetime, timedelta, timezone
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description="Generate VM health report (Markdown + Mermaid).")
-    p.add_argument("--input-dir", required=True, help="Directory with <host>-YYYYMMDD.jsonl spool files")
+    p = argparse.ArgumentParser(
+        description="Generate VM health report (Markdown + Mermaid)."
+    )
+    p.add_argument(
+        "--input-dir",
+        required=True,
+        help="Directory with <host>-YYYYMMDD.jsonl spool files",
+    )
     p.add_argument("--output", required=True, help="Output Markdown file")
-    p.add_argument("--days", type=int, default=30, help="Trailing days to chart (default 30)")
+    p.add_argument(
+        "--days", type=int, default=30, help="Trailing days to chart (default 30)"
+    )
     p.add_argument("--title", default=None, help="Report title override")
     return p.parse_args()
 
@@ -76,10 +84,18 @@ def main():
     args = parse_args()
 
     # host -> date -> {cpu:[], mem_pct:[], mounts:{mtn:[pct]}, steal:[], balloon:[], await:[]}
-    data = defaultdict(lambda: defaultdict(lambda: {"cpu": [], "mem_pct": [],
-                                                   "mounts": defaultdict(list),
-                                                   "steal": [], "balloon": [],
-                                                   "await": []}))
+    data = defaultdict(
+        lambda: defaultdict(
+            lambda: {
+                "cpu": [],
+                "mem_pct": [],
+                "mounts": defaultdict(list),
+                "steal": [],
+                "balloon": [],
+                "await": [],
+            }
+        )
+    )
     latest_ts = ""
 
     for host, date_str, s in load_samples(args.input_dir):
@@ -157,23 +173,30 @@ def main():
         }
 
     def chart(title, ylabel, key, ymax=100):
-        lines = ["```mermaid", "xychart-beta",
-                 f'    title "{title}"',
-                 "    x-axis [\"" + "\", \"".join(x_labels) + "\"]",
-                 f'    y-axis "{ylabel}" 0 --> {ymax}']
+        lines = [
+            "```mermaid",
+            "xychart-beta",
+            f'    title "{title}"',
+            '    x-axis ["' + '", "'.join(x_labels) + '"]',
+            f'    y-axis "{ylabel}" 0 --> {ymax}',
+        ]
         for h in hosts:
             vals = [str(v if v is not None else 0) for v in series[h][key]]
             lines.append(f'    line [{", ".join(vals)}]')
         lines.append("```")
         # xychart-beta has no series legend; map series order to hosts explicitly
         lines.append("")
-        lines.append("Series order: " + ", ".join(
-            f"Series {i+1} = {h}" for i, h in enumerate(hosts)))
+        lines.append(
+            "Series order: "
+            + ", ".join(f"Series {i+1} = {h}" for i, h in enumerate(hosts))
+        )
         return "\n".join(lines)
 
     def summary_table(key, unit="%"):
-        rows = [f"| Host | {args.days}-day avg | {args.days}-day max | Latest |",
-                "|------|------------|------------|--------|"]
+        rows = [
+            f"| Host | {args.days}-day avg | {args.days}-day max | Latest |",
+            "|------|------------|------------|--------|",
+        ]
         for h in hosts:
             vals = [v for v in series[h][key] if v is not None]
             if not vals:
@@ -186,24 +209,33 @@ def main():
 
     title = args.title or (
         f"Work VM Environmental Health Report — {days[0].strftime('%b %d')} to "
-        f"{days[-1].strftime('%b %d, %Y')}")
+        f"{days[-1].strftime('%b %d, %Y')}"
+    )
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     md = []
     md.append(f"# {title}")
     md.append("")
-    md.append(f"_Generated {generated} · {len(hosts)} host(s) · trailing {args.days} days · "
-              "guest-collected (no vCenter access; host hardware telemetry out of scope)_")
+    md.append(
+        f"_Generated {generated} · {len(hosts)} host(s) · trailing {args.days} days · "
+        "guest-collected (no vCenter access; host hardware telemetry out of scope)_"
+    )
     md.append("")
     md.append("## 1. CPU Usage")
     md.append("")
-    md.append(chart(f"CPU Usage % — trailing {args.days} days (daily avg)", "Percent", "cpu"))
+    md.append(
+        chart(f"CPU Usage % — trailing {args.days} days (daily avg)", "Percent", "cpu")
+    )
     md.append("")
     md.append(summary_table("cpu"))
     md.append("")
     md.append("## 2. Memory (RAM) Usage")
     md.append("")
-    md.append(chart(f"Memory Usage % — trailing {args.days} days (daily avg)", "Percent", "mem"))
+    md.append(
+        chart(
+            f"Memory Usage % — trailing {args.days} days (daily avg)", "Percent", "mem"
+        )
+    )
     md.append("")
     md.append(summary_table("mem"))
     md.append("")
@@ -218,20 +250,29 @@ def main():
             continue
         md.append(f"### {h}")
         md.append("")
-        clines = ["```mermaid", "xychart-beta",
-                  f'    title "Filesystem Usage % — {h} — trailing {args.days} days (daily avg)"',
-                  "    x-axis [\"" + "\", \"".join(x_labels) + "\"]",
-                  '    y-axis "Percent" 0 --> 100']
+        clines = [
+            "```mermaid",
+            "xychart-beta",
+            f'    title "Filesystem Usage % — {h} — trailing {args.days} days (daily avg)"',
+            '    x-axis ["' + '", "'.join(x_labels) + '"]',
+            '    y-axis "Percent" 0 --> 100',
+        ]
         for m in sorted(fs_series[h]):
             vals = [str(v if v is not None else 0) for v in fs_series[h][m]]
             clines.append(f'    line [{", ".join(vals)}]')
         clines.append("```")
         clines.append("")
-        clines.append("Series order: " + ", ".join(
-            f"Series {i+1} = {m}" for i, m in enumerate(sorted(fs_series[h]))))
+        clines.append(
+            "Series order: "
+            + ", ".join(
+                f"Series {i+1} = {m}" for i, m in enumerate(sorted(fs_series[h]))
+            )
+        )
         md.append("\n".join(clines))
         md.append("")
-    md.append(f"| Host | Partition | {args.days}-day avg | {args.days}-day max | Latest |")
+    md.append(
+        f"| Host | Partition | {args.days}-day avg | {args.days}-day max | Latest |"
+    )
     md.append("|------|-----------|------------|------------|--------|")
     for h in hosts:
         for m in sorted(fs_series[h]):
@@ -245,9 +286,11 @@ def main():
     md.append("")
     md.append("## Appendix: Hypervisor-Pressure Signals")
     md.append("")
-    md.append("Guest-visible proxy for host/hypervisor health (true hardware telemetry "
-              "requires vCenter access). Sustained steal % or growing ballooning merit "
-              "a conversation with the VMware admins.")
+    md.append(
+        "Guest-visible proxy for host/hypervisor health (true hardware telemetry "
+        "requires vCenter access). Sustained steal % or growing ballooning merit "
+        "a conversation with the VMware admins."
+    )
     md.append("")
     md.append("| Host | Avg steal % | Max steal % | Max ballooned | Avg disk await |")
     md.append("|------|-------------|-------------|---------------|----------------|")

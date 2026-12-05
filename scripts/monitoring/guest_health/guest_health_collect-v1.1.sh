@@ -132,7 +132,7 @@ if command -v iostat >/dev/null 2>&1; then
 fi
 
 disks_json=""
-while read -r src tgt pcent size used; do
+while read -r src tgt pcent _size _used; do
     # src like /dev/sda1 -> dev sda1; /dev/mapper/<vg>-<lv> is a symlink to
     # ../dm-N and iostat reports the dm-N name, so resolve it or the await
     # lookup can never match on LVM systems
@@ -169,11 +169,5 @@ done < <(grep -E '^[[:space:]]*[a-zA-Z0-9._-]+:' /proc/net/dev)
 net_json="[${net_json%,}]"
 
 # ---------- Emit one JSON line ----------
-printf '%s\n' \
-"{\"host\":\"$(json_escape "$HOST")\",\"ts_utc\":\"$TS_UTC\","\
-"\"cpu\":{\"usage_pct\":$cpu_pct,\"steal_pct\":$steal_pct,\"load1\":$load1,\"load5\":$load5,\"load15\":$load15},"\
-"\"memory\":{\"total_kb\":$mem_total_kb,\"used_kb\":$mem_used_kb,\"avail_kb\":$mem_avail_kb,\"balloon_kb\":$balloon_kb},"\
-"\"disks\":$disks_json,"\
-"\"network\":$net_json,"\
-"\"vmtools\":{\"installed\":$tools_installed,\"running\":$tools_running,\"version\":$tools_version}}" \
+printf '%s\n' "{\"host\":\"$(json_escape "$HOST")\",\"ts_utc\":\"$TS_UTC\",\"cpu\":{\"usage_pct\":$cpu_pct,\"steal_pct\":$steal_pct,\"load1\":$load1,\"load5\":$load5,\"load15\":$load15},\"memory\":{\"total_kb\":$mem_total_kb,\"used_kb\":$mem_used_kb,\"avail_kb\":$mem_avail_kb,\"balloon_kb\":$balloon_kb},\"disks\":$disks_json,\"network\":$net_json,\"vmtools\":{\"installed\":$tools_installed,\"running\":$tools_running,\"version\":$tools_version}}" \
     >> "$SPOOL_DIR/${HOST}-${DAY}.jsonl"
