@@ -1,12 +1,15 @@
 # SSH Hardening Guide: The Bernstein Stack — Definitive Consolidated Edition
 
-Version 2.0. This document consolidates and supersedes two earlier
+Version 2.1. This document consolidates and supersedes two earlier
 documents: `ssh_hardening_bernstein_stack.md` (the implementation guide)
 and `ssh_hardening_bernstein_stack_testing.md` (the RAM-based test
-environment guide). Both originals are retained unchanged for history.
-This edition is aligned with the shipped `secure_server_init-v1.3.sh`
+environment guide). Both originals were retired on 2026-12-04, after a
+line-by-line verification that this edition subsumes them. This edition
+is aligned with the shipped `secure_server_init-v1.4.sh`
 script: where the old guide and the shipped code disagreed, the code
-won, and every such case is documented in section 11.
+won, and every such case is documented in section 11. Version 2.1
+records the drop-in precedence fix that landed in the scripts in
+PR #189 (2026-12-05); see section 11.1.
 
 The deployment enforces Ed25519 keypairs and the Bernstein cipher stack
 across Debian and RHEL environments, delivered as an OpenSSH drop-in
@@ -257,7 +260,7 @@ Changes from the v1 guide's drop-in, each deliberate:
 
 - `KexAlgorithms` now leads with the hybrid post-quantum algorithm.
   The v1 line listed classical Curve25519 only, even though the
-  shipped `secure_server_init-v1.3.sh` has led with the sntrup761
+  shipped `secure_server_init-v1.4.sh` has led with the sntrup761
   hybrid all along. The name is written in its full
   `sntrup761x25519-sha512@openssh.com` form because the short form
   exists only from OpenSSH 9.9 (Appendix A); the full form works on
@@ -786,14 +789,14 @@ or the reverse.
 
 ### 11.1 secure_server_init Standard Variant
 
-`secure_server_init-v1.3.sh` installs the stack as part of a full
+`secure_server_init-v1.4.sh` installs the stack as part of a full
 server provisioning run. Its Bernstein block is the source of this
 guide's corrected `KexAlgorithms` line. It differs from the guide's
 drop-in in the following ways:
 
-| Aspect | This guide | secure_server_init-v1.3.sh |
+| Aspect | This guide | secure_server_init-v1.4.sh |
 | --- | --- | --- |
-| Drop-in filename | `01-bernstein-stack.conf` | `99-hardening.conf` |
+| Drop-in filename | `01-bernstein-stack.conf` | `01-hardening.conf` |
 | Root login | `prohibit-password` | `no` |
 | Auth tries / grace | 4 / 30s | 3 / 20s, plus `MaxSessions 3` |
 | User allowlist | none | `AllowUsers michael ansible` |
@@ -805,12 +808,20 @@ drop-in in the following ways:
 
 Two of those differences deserve emphasis:
 
-- The `99-` filename is safe on Debian-family systems, where no
-  vendor drop-in competes with it. On RHEL it is a real hazard:
-  `50-redhat.conf` is obtained first (section 2.2), so the
-  crypto-policy lists would override the `99-hardening.conf` values
-  for the keywords the policy sets — and the init script performs no
-  decoupling. On RHEL, use this guide's `01-` file and procedure.
+- Earlier versions of the script (standard v1.3 and before, and the
+  conservative and legacy variants alongside it) wrote the drop-in
+  as `99-hardening.conf`. That name is safe on Debian-family
+  systems, where no vendor drop-in competes with it, but on RHEL it
+  was a real hazard: `50-redhat.conf` is obtained first
+  (section 2.2), so the crypto-policy lists overrode the
+  `99-hardening.conf` values for the keywords the policy sets, and
+  the init script performed no decoupling. Fixed in PR #189
+  (2026-12-05): standard v1.4, conservative v1.3, and legacy v1.2
+  all write `01-hardening.conf`, obtained before `50-redhat.conf`,
+  so the script's algorithm lists now win on RHEL exactly as this
+  guide's `01-` procedure intends. The precedence was proven
+  against a real sshd at fix time: under the `99-` name the policy
+  list won; under the `01-` name the script's sntrup761 list won.
 - The init script's `AllowUsers` line and root-login `no` are
   fleet-policy choices for Michael's servers, stricter than this
   guide's portable defaults. Neither is wrong; know which posture a
@@ -891,7 +902,7 @@ Primary sources consulted for this edition:
 - OpenSSH release history for the key-exchange timeline in
   Appendix A (sntrup761 in 8.5, default 9.0–9.9; ML-KEM added in 9.9,
   default from 10.0).
-- The shipped scripts themselves: `secure_server_init-v1.3.sh`,
+- The shipped scripts themselves: `secure_server_init-v1.4.sh`,
   `secure_server_init_conservative-v1.1.sh`, and
   `ssh_setup_new_box-v1.3.sh`.
 - Local verification: `ssh -Q kex`, `ssh -Q cipher`, `ssh -Q mac`,
