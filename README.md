@@ -27,8 +27,8 @@ public/
 │                 # (Docker), Jenkins, backup integrity, cron audit,
 │                 # firewall audit, health/SMART, Open Terminal, ops toolkit
 ├── scripts/      # Linux Admin Toolkit, ops toolkit, and backup, gaming,
-│                 # git, LLM, monitoring, network, Pi-hole, provisioning,
-│                 # security, and workstation scripts
+│                 # git, GPU bench, LLM, monitoring, network, Pi-hole,
+│                 # provisioning, security, teardown, and workstation scripts
 ├── templates/    # bash script templates, the blank-note template, the
 │                 # secure_ci CI template, and Apache and nginx templates
 └── deprecated/   # retired files, kept for git history
@@ -58,22 +58,11 @@ worked examples of the commands themselves.
 
 Claims are cheap, so here is the evidence: both of my local LLM
 stacks, running in my home lab in their bare-metal form, built and
-deployed by me.
-
-![llama-ui serving Meta-Llama-3.1 8B Instruct](scripts/llm/llama_ui_screenshot_2026-05-29.png)
-
-*The OptiPlex llama.cpp deployment, installed bare-metal by the
-[scripts in scripts/llm](scripts/llm/): llama-ui serving
-Meta-Llama-3.1 8B Instruct. May 2026.*
-
-![Open WebUI fronting Ollama with deepseek-r1:14b](scripts/llm/open_webui_screenshot_2026-05-28.webp)
-
-*The GPU box Ollama deployment, also installed bare-metal from
-[scripts/llm](scripts/llm/): Open WebUI with deepseek-r1:14b
-loaded. May 2026.*
-
-Both stacks also exist as container stacks under containers/. The
-screenshots show the bare-metal installs, not the containers.
+deployed by me. The screenshots live with the installers that
+produced them, under
+[See it running](scripts/llm/README.md#see-it-running) in the
+scripts/llm README — the bare-metal installs, not the container
+forms of the same stacks.
 
 ## ⚠️ Note
 

@@ -105,7 +105,7 @@ chmod 440 /etc/sudoers.d/michael
 
 log_info "User 'michael' added to sudoers"
 
-# The automation account, third member of the default trio (v1.3).
+# The automation account, third member of the default trio (v1.4).
 log_info "Creating user 'ansible'..."
 if ! id -u ansible &>/dev/null; then
     useradd -m -s /bin/bash ansible
@@ -126,7 +126,7 @@ log_info "User 'ansible' added to sudoers"
 # ============================================================================
 log_info "Hardening SSH daemon..."
 
-cat > /etc/ssh/sshd_config.d/99-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/01-hardening.conf <<'EOF'
 # SSH Hardening - Bernstein Crypto Stack + Security Best Practices
 
 # === Authentication ===
@@ -166,7 +166,7 @@ LogLevel INFO
 SyslogFacility AUTH
 EOF
 
-chmod 644 /etc/ssh/sshd_config.d/99-hardening.conf
+chmod 644 /etc/ssh/sshd_config.d/01-hardening.conf
 
 # Validate SSH config
 if ! sshd -t; then
@@ -432,7 +432,7 @@ EOFMOTD
 chmod +x "$MOTD_DIR/05-system-info"
 
 if ! grep -q "^PrintMotd yes" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/* 2>/dev/null; then
-    echo "PrintMotd yes" >> /etc/ssh/sshd_config.d/99-hardening.conf
+    echo "PrintMotd yes" >> /etc/ssh/sshd_config.d/01-hardening.conf
 fi
 
 log_info "Cosmetics configured (cluster context + fastfetch/neofetch, colorized MOTD)"

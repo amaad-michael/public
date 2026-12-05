@@ -27,9 +27,9 @@ pre-publication repo scanner.
 Eight scripts across three variants, that take a fresh
 Debian-family or RHEL-family install to a hardened baseline. The
 conservative variant is the workflow default; the standard and
-standard variant runs to v1.3, the conservative to v1.2, and the
+standard variant runs to v1.4, the conservative to v1.3, and the
 legacy variant stops
-at v1.1. All are run as root on
+at v1.2. All are run as root on
 the target, right after a clean install.
 
 ### Pre-flight (read before running anything)
@@ -62,17 +62,17 @@ lockout pre-flight; its compensating controls are listed below.
   unattended-upgrades or dnf-automatic and zeroes the periodic update
   settings).
 - Creates the user `michael` if missing, with a NOPASSWD sudoers
-  drop-in at `/etc/sudoers.d/michael`. Conservative v1.2 and
-  standard v1.3 also create the `ansible` user with its own
+  drop-in at `/etc/sudoers.d/michael`. Conservative v1.3 and
+  standard v1.4 also create the `ansible` user with its own
   NOPASSWD drop-in (the fleet default trio is root, michael,
-  ansible). Conservative v1.2 additionally enables persistent
+  ansible). Conservative v1.3 additionally enables persistent
   journaling (`Storage=persistent`) and time synchronization;
   the other variants predate those additions.
 - Writes the SSH policy as a drop-in,
-  `/etc/ssh/sshd_config.d/99-hardening.conf`, validates it with
+  `/etc/ssh/sshd_config.d/01-hardening.conf`, validates it with
   `sshd -t`, and restarts SSH. Login is restricted to `AllowUsers
-  michael` in every variant (conservative v1.2 and standard
-  v1.3: `AllowUsers michael ansible`).
+  michael` in every variant (conservative v1.3 and standard
+  v1.4: `AllowUsers michael ansible`).
 - Configures the firewall as a whitelist with port 22 only: UFW
   (reset, default deny incoming) on Debian, firewalld (public zone,
   ssh service) on RHEL.
@@ -97,7 +97,7 @@ sntrup761x25519-sha512).
 
 | | Standard | Conservative | Legacy |
 | --- | --- | --- | --- |
-| Files | `secure_server_init-v1.sh`, `secure_server_init-v1.1.sh`, `secure_server_init-v1.3.sh` | `secure_server_init_conservative-v1.sh`, `secure_server_init_conservative-v1.1.sh`, `secure_server_init_conservative-v1.2.sh` | `secure_server_init_legacy-v1.sh`, `secure_server_init_legacy-v1.1.sh` |
+| Files | `secure_server_init-v1.sh`, `secure_server_init-v1.1.sh`, `secure_server_init-v1.4.sh` | `secure_server_init_conservative-v1.sh`, `secure_server_init_conservative-v1.1.sh`, `secure_server_init_conservative-v1.3.sh` | `secure_server_init_legacy-v1.sh`, `secure_server_init_legacy-v1.2.sh` |
 | Use when | Modern OpenSSH on both ends | Clients cannot do the post-quantum key exchange | Old OpenSSH that needs password auth and RSA |
 | Password auth | No | No | Yes |
 | Root login | No | Key only (`prohibit-password`) | No |
