@@ -1,7 +1,9 @@
 # scripts/monitoring
 
 Two standalone cron checkers, one deploy wrapper, one lifecycle
-controller, and one SMART harvester. The checkers collect cron
+controller, one SMART harvester, and one guest-VM health kit
+(`guest_health/`, for VMs whose hypervisor the operator cannot
+manage). The checkers collect cron
 configuration (one host at a time, or the whole fleet over SSH)
 and change nothing on the hosts they inspect. The harvester
 collects drive-health data and writes only its report files; the
@@ -144,6 +146,21 @@ idempotent fix script per volatile node (drop-in
 journald restart, verification). Run it from pi1, where the
 fleet hostnames resolve; `--local` audits the host it runs on.
 It changes nothing on any node it inspects.
+
+## guest_health/
+
+A two-part kit for sampling health inside a VMware guest when no
+vCenter access is available. The collector,
+`guest_health_collect-v1.1.sh`, runs on
+each guest every five minutes and appends one JSON line per run to a
+daily spool file (guest CPU/memory/filesystem/network plus the
+guest-visible hypervisor-pressure signals — CPU steal %, memory
+ballooning, disk await, open-vm-tools status), and
+`gen_health_report-v1.1.py` turns a month of spool files into a
+Markdown report with trailing-30-day Mermaid charts and a
+hypervisor-pressure appendix. Both degrade gracefully when optional
+tools are absent: a partial sample beats no sample. The kit's own
+README carries the deploy steps.
 
 ## Backup manifest integrity
 
