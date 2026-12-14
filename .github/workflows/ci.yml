@@ -57,7 +57,7 @@ jobs:
       # Lint run, 2026-10-29). Ruby 3.3 is the supported line mdl
       # 0.13.0's dependencies run on unchanged; 3.2 is past
       # upstream end of life.
-      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f  # v1.345.0
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7  # v1.348.0
         with:
           ruby-version: '3.3'
 
