@@ -276,7 +276,7 @@ A desktop environment replacement tool for Fedora-family systems
 standalone window manager in its 15-entry registry, and, in a
 single run from a TTY, installs a protected desktop and LightDM,
 removing nothing by default (removal of unprotected desktops is
-opt-in, via `--remove-unprotected` or `--purge`); a
+opt-in, via `--remove-unprotected`, alias `--purge-unprotected`); a
 graphical-session gate stops it from running inside
 the session it would remove. Five desktops are protected and never
 removed: MATE, Xfce, Cinnamon, LXDE, and Openbox. It takes no

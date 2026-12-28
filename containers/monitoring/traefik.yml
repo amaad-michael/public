@@ -69,6 +69,7 @@ http:
         - websecure
       middlewares:
         - SecurityHeaders
+        - RateLimitAuth
         - BasicAuth
       tls:
         certResolver: letsencrypt
@@ -80,6 +81,7 @@ http:
         - websecure
       middlewares:
         - SecurityHeaders
+        - RateLimitAuth
         - BasicAuth
       tls:
         certResolver: letsencrypt

@@ -71,14 +71,21 @@ Guardrails worth keeping from the older notes:
 ### Full build script
 
 Embedded from `install_jenkins_rocky.sh` at consolidation time.
-SHA-256 of the source script: `fbaa192efa740061ac341941610a951bda2b25c9feff7e8240d805ec8ad587ad`
+SHA-256 of the embedded copy below, exactly as it appears in
+this guide: `8e0f2e8b48e5a5c5e76d6eff20f655d33a319f67009d7630bdc9f9c3437a6b58`
 
-Note: the copy of the installer shipped beside this guide in the repo
-(`scripts/provisioning/install_jenkins_rocky.sh`) carries one extra
-comment line, a ShellCheck SC1091 directive above the
-`. /etc/os-release` line in the OS sanity check, so its SHA-256
-differs: `1bd4818a22f4436029a7dedad1c3bb25d9af21f70aee21741aaf8fe471782970`.
-The two scripts are otherwise identical.
+Note: the copy of the installer shipped beside this guide in the
+repo (`scripts/provisioning/install_jenkins_rocky.sh`) differs
+from the embedded copy in more than cosmetics, and its SHA-256
+is `19798fe31d12f7accffa489b7bd97b5e41fce36517cf43c9f3ba4ea8f799e78f`.
+The shipped script adds a repo/key URL and SHA-256 pin block,
+hash-verifies the downloaded repo file and GPG key before use
+(and verifies an already-present repo file against the pin),
+adds a mktemp cleanup trap, carries a ShellCheck SC1091
+directive above the `. /etc/os-release` line in the OS sanity
+check, and installs Java after the repository section instead
+of before it. Verify against the shipped script, not this
+embedded copy.
 
 ```bash
 #!/usr/bin/env bash

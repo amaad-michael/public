@@ -28,8 +28,9 @@ deployment, and the Ansible form is
 ```
 
 - Gates, in order, each failing loudly before anything starts:
-  Docker with the Compose v2 plugin present, `.env` present with
-  mode 600 expected, no `REPLACE_ME` placeholder left, and a
+  Docker with the Compose v2 plugin present, `.env` present (a
+  mode other than 600 draws a warning, not a stop), no
+  `REPLACE_ME` placeholder left, and a
   non-empty `GRAFANA_ADMIN_PASSWORD` value, the three
   host-local configs (`ntfy.conf`, `headscale.conf`,
   `policy.hujson`) present, and `docker compose config` renders.
@@ -61,8 +62,9 @@ to end, in the shape of the neo1 observability control script:
   `ansible/playbooks/monitoring/deploy_monitoring.yml` (`--host`
   required). All other verbs act on the project whichever form
   deployed it.
-- The compose project name is pinned to `standby` on every call
-  (the stack's docs name the data volumes `standby_<volume>`;
+- The compose project name defaults to `standby` on every call
+  (overridable with `--project-name` or `EOS_PROJECT_NAME`; the
+  stack's docs name the data volumes `standby_<volume>`;
   neither shipped deploy route set a name, so their volumes
   silently took the checkout directory's name). `status` warns if
   it finds containers under that default name.

@@ -13,7 +13,7 @@
 | Prometheus | 9090 | Metrics API |
 | Grafana | 3000 | Dashboards |
 | Alertmanager | 9093 | Alert routing |
-| Traefik | 8080 | Dashboard/API |
+| Traefik | 8080 | Internal entrypoint (ping/metrics; the dashboard/API are on 443) |
 | Traefik (HTTP) | 80 | Ingress |
 | Traefik (HTTPS) | 443 | Ingress |
 | Ntfy | 8081 | Notifications |
@@ -107,11 +107,11 @@ docker compose logs -f headscale
 | Prometheus | http://localhost:9090 | N/A |
 | Grafana | http://localhost:3000 | admin / password set in .env (GRAFANA_ADMIN_PASSWORD) |
 | Alertmanager | http://localhost:9093 | N/A |
-| Traefik Dashboard | http://localhost:8080 | N/A |
+| Traefik Dashboard | https://traefik.localhost (443) | BasicAuth (admin / the TRAEFIK_AUTH_HASH password) |
 | Ntfy | http://localhost:8081 | N/A |
-| step-ca | http://localhost:9000 | Generated on first run |
+| step-ca | https://localhost:9000 | Generated on first run |
 | Headscale | http://localhost:8082 | Configure after startup |
-| Vaultwarden | http://localhost:8000 | Set on first access |
+| Vaultwarden | http://localhost:8000 | Signups disabled; see the first-account procedure below |
 | Uptime Kuma | http://localhost:3001 | Set on first access |
 
 ---
@@ -136,9 +136,16 @@ docker compose logs -f headscale
      is provisioned read-only, so it cannot be edited in the UI.
 
 1. **Vaultwarden first-time setup:**
+   - Signups are disabled in the shipped compose
+     (`SIGNUPS_ALLOWED=false`), so the first account cannot be
+     created as-is. Temporarily set `SIGNUPS_ALLOWED=true` in
+     docker-compose.yml and recreate the service:
+     `docker compose up -d vaultwarden`
    - Navigate to <http://localhost:8000>
    - Create master account
    - Enable 2FA
+   - Set `SIGNUPS_ALLOWED` back to `false` in
+     docker-compose.yml and recreate the service again
 
 1. **Uptime Kuma monitors:**
    - Log in to <http://localhost:3001>
@@ -177,7 +184,9 @@ docker compose logs -f headscale
      "SSH": []
    }
    EOF
-   docker cp policy.hujson standby-headscale:/etc/headscale/policy.hujson
+   # policy.hujson now sits beside docker-compose.yml, which
+   # bind-mounts it read-only at /etc/headscale/policy.hujson —
+   # no copy into the container exists or is needed.
    docker compose restart headscale
    ```
 

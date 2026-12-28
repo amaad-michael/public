@@ -48,9 +48,9 @@ adjustments, all proven on pi1 on 2026-12-01:
   Rocky's unqualified search order tries the Red Hat registry first
   and fails.
 - The `app.ini` bind needs the SELinux label and the container's
-  ownership: add `:Z` to the bind in your local copy and
-  `chown 1000:1000 app.ini` (the container's git user is uid 1000;
-  the host user usually is not).
+  ownership: the shipped compose already mounts it with `:Z`;
+  on the host, `chown 1000:1000 app.ini` (the container's git
+  user is uid 1000; the host user usually is not).
 - The shipped compose carries no memory limit: on hosts booted
   with `cgroup_disable=memory` (the Pi fleet) the runtime refuses
   any memory setting at all, so the limit was removed from the

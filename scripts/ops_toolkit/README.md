@@ -68,7 +68,7 @@ systemctl disable --now sys_health.timer backup_verify.timer log_clean.timer \
   cert_expiry_audit.timer service_uptime.timer tmp_clean.timer
 systemctl daemon-reload
 rm -f /etc/systemd/system/{sys_health,backup_verify,log_clean,cert_expiry_audit,service_uptime,tmp_clean}.{service,timer}
-rm -f /usr/local/sbin/{sys_health.sh,backup_verify.sh,log_clean.sh,cert_expiry_audit.sh,service_uptime.sh,tmp_clean.sh,common.sh}
+rm -f /usr/local/sbin/{sys_health.sh,backup_verify.sh,log_clean.sh,cert_expiry_audit.sh,service_uptime.sh,tmp_clean.sh,common.sh,launcher.sh}
 
 # Optional: keep /etc/ops for your customizations
 
