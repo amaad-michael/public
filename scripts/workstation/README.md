@@ -296,6 +296,54 @@ filename is kept under a `-2` suffix. Originals are never touched,
 re-runs are idempotent, and `--plan` previews a run without
 copying.
 
+## Nobara project guidance for new-box setups
+
+What the Nobara project's own new-user guide prescribes, recorded
+here because the scripts above automate parts of it
+(`https://wiki.nobaraproject.org/en/new-user-guide-general-guidelines`):
+
+- Install media: Ventoy or Fedora Media Writer; BalenaEtcher is
+  not recommended. Secure Boot is supported: enroll both MOK keys
+  from the ANACONDA volume (`1_ENROLL_NOBARA_EAC_KEY.der`, then
+  `2_ENROLL_NOBARA_SECUREBOOT_KEY.der`) on first boot. Key
+  enrollment from USB only works when the stick was written by
+  Fedora Media Writer or Rufus in DD mode, not Ventoy.
+- Nobara requires separate `/boot` and `/boot/efi` partitions:
+  GRUB cannot access btrfs subvolumes, so `/boot` cannot nest
+  inside the btrfs root.
+- First steps run through the Welcome app: the Nobara System
+  Updater first, answering YES to the media codec prompt
+  (H264/H265/x264/x265 and ffmpeg support), then the Driver
+  Manager. The updater's CLI form is `nobara-sync`;
+  `nobara-sync --all` also updates flatpaks, which the GUI
+  updater does not touch.
+- Updates are meant to go through the updater rather than plain
+  dnf: the updater applies package version quirks and
+  corrections, media codec checks, and detailed logging that dnf
+  does not. One divergence to know about:
+  `maintenance_nobara.yml` runs a full dnf upgrade and
+  autoremove after its nobara-sync pass, which is the pattern
+  the guide steers away from. The fix is built (the
+  nobara-dnf-alignment package removes that dnf pass, and
+  the bare dnf upgrade in the laptop role-prep script with
+  it); until that package lands, this note describes the
+  tree as shipped.
+- Software beyond the base system goes in as Flatpaks, installed
+  under User only; installing under both System and User scopes
+  duplicates the flatpak runtimes. The maintenance playbook
+  updates both scopes where they exist. Blender, Kdenlive, and
+  OBS Studio are the exceptions: install those natively for
+  ROCm/CUDA and VAAPI/NVENC support. Discord Canary (flatpak)
+  is the build with screen capture.
+- COPR repositories are strongly discouraged: their packages
+  strand across Fedora version upgrades and block the update.
+  Terra repositories are enabled by default and considered safe.
+- Driver Manager notes: Nvidia Pascal (10-series) and older are
+  not supported by the current Nvidia driver. ASUS hardware
+  gets an `asusctl` option (fan control, ROG center). For AMD,
+  `rocm-meta` and `mesa-vulkan-drivers-git` are optional, not
+  required. The Xbox wireless dongle needs the `xone` driver.
+
 ## Ansible counterpart
 
 `ansible/playbooks/workstation/nobara_first_boot.yml` is the
