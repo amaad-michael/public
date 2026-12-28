@@ -95,7 +95,7 @@ form prints usage and exits 2, as before.
   external check (peer node or hosted) is the only way to detect neo1
   itself dying. Add once a second node runs anything.
 - `template=alertmanager` in alertmanager.yml requires a recent ntfy —
-  the pinned v2.32.0 is current; fallback if rendering misbehaves:
+  the pinned v2.35.0 is current; fallback if rendering misbehaves:
   raw JSON (drop the query param).
 - Backup scripts assume a command-restricted SSH key for user `backup`
   on pi-hole/unbound hosts (`command="..."` in authorized_keys) — set

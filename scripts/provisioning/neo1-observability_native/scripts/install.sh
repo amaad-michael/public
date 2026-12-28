@@ -2,6 +2,10 @@
 # neo1 observability — native install (ARMv7 / Armbian, systemd)
 # ZERO-GUESSWORK GATE: script refuses to run until versions + checksums are set.
 # Pins below were resolved from upstream release pages on 2026-10-18;
+# the Grafana and ntfy pins were re-resolved from the publishers'
+# checksum records on 2026-12-28 and deployed to neo1 the same day
+# (Grafana 13.2.9 fixes CVE-2026-142621; ntfy 2.35.0 fixes
+# CVE-2026-158984).
 # every sha256 is the linux-armv7 value from the project's official
 # SHA256SUMS / checksums file. To bump: update version AND sha256
 # together, from the same release's checksum file — never from memory.
@@ -21,12 +25,12 @@ BB_VERSION="0.29.0"              # blackbox_exporter-…linux-armv7.tar.gz
 BB_SHA256="8f8a318cf3be2eed347c52d0e91e3297f8eaedb6d03720cc10868b7c753f38cb"
 NE_VERSION="1.12.1"              # node_exporter-…linux-armv7.tar.gz
 NE_SHA256="ae3d72fbf77f9ebed553c24465310e0880383f45d3d1566357ce7a31a997acb2"
-NTFY_VERSION="2.32.0"            # ntfy_…_linux_armv7.tar.gz
-NTFY_SHA256="feda554c21ef68176b0defa704815eec64d5751557fa16eb041de778d9c2b476"
+NTFY_VERSION="2.35.0"            # ntfy_…_linux_armv7.tar.gz
+NTFY_SHA256="c514a8f4a9f9c894829f2d82fa6001545a4fd318202f28b946278ce83bb09d76"
 # Grafana: the armhf (linux-armv7) tarball was verified to exist for
 # this version; Grafana has wavered on 32-bit ARM — re-verify on bump.
-GRAFANA_VERSION="13.2.5"         # grafana-…linux-armv7.tar.gz (dl.grafana.com)
-GRAFANA_SHA256="b8d74c48d528a7053e33b1eadf1f9f2b657a86c3de8280874df585cbcc35777f"
+GRAFANA_VERSION="13.2.9"         # grafana-…linux-armv7.tar.gz (dl.grafana.com)
+GRAFANA_SHA256="7e34eea9805d23b0dcdafe42f02819f81cb100b19739bd81ac6529e1347cd070"
 ### --------------------------------------------------------------------
 
 for v in PROM_VERSION PROM_SHA256 AM_VERSION AM_SHA256 BB_VERSION BB_SHA256 \
