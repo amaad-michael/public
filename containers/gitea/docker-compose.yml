@@ -7,11 +7,14 @@ volumes:
   gitea_data:
 
 services:
-  # Gitea - self-hosted git mirror of the GitHub repos
+  # Gitea - self-hosted git server, COLD-SPARE form
   # Container form of scripts/provisioning/install_gitea.sh: same version
   # pin (1.26.4), same in-container ports (3000 web, 2222 built-in SSH),
-  # same SQLite posture. Role: pull-mirror the GitHub repos so the code
-  # survives a GitHub outage or account problem. Host web port is 3003
+  # same SQLite posture. Role: the pull mirrors of the GitHub repos
+  # live on the native instance; this container is kept proven and
+  # stopped, ready to start if the primary host dies, and holds NO
+  # mirrors (decision 2026-12-01; corrected here 2026-12-22 — this
+  # header previously claimed the mirror role). Host web port is 3003
   # because the monitoring stack already publishes 3000 (Grafana) and
   # 3001 (Uptime Kuma) when the two stacks share a host.
   gitea:

@@ -10,7 +10,9 @@
 # HOW:  firewall_audit.sh [--output FILE]
 #       For the output to describe the HOST, the container must share
 #       the host's network namespace (the shipped compose does:
-#       network_mode: host) and hold CAP_NET_ADMIN so nft/iptables can
+#       network_mode: host), share the host PID namespace (pid: host,
+#       so the listener section's ps lookups resolve host processes),
+#       and hold CAP_NET_ADMIN so nft/iptables can
 #       read the host rulesets — both are read-only queries. Without
 #       host networking the report describes the container's own
 #       (normally empty) namespace, which the Findings section will

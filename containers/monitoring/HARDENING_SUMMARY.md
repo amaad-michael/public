@@ -118,7 +118,9 @@ Content-Security-Policy: default-src 'self'    # Inline scripts/styles blocked
 
 #### Headscale (CWE-327: Weak Crypto, CWE-284: Access Control)
 
-- `db_encryption: enabled: true` (database encrypted at rest)
+- Database NOT encrypted at rest: Headscale offers no database
+  encryption; the SQLite file is protected by host access
+  control only (corrected 2026-12-22)
 - ACL policy enforced (policy.hujson)
 - Metrics on port 9091 (not 9090, avoiding Prometheus conflict)
 
@@ -173,7 +175,7 @@ Content-Security-Policy: default-src 'self'    # Inline scripts/styles blocked
 | **Clickjacking** | CWE-1021 | X-Frame-Options: DENY |
 | **MIME-Sniffing** | CWE-693 | X-Content-Type-Options: nosniff |
 | **Denial of Service (DoS)** | CWE-400 | Resource limits, rate limiting, health checks |
-| **Data Exposure at Rest** | CWE-312 | Volume encryption (Headscale DB) |
+| **Data Exposure at Rest** | CWE-312 | Not encryption-mitigated: the Headscale SQLite DB has no at-rest encryption option; exposure is limited by host access control |
 | **Data Exposure in Transit** | CWE-327 | HTTPS enforcement (HSTS), TLS 1.2+ |
 | **Weak Cryptography** | CWE-327 | Secure hash functions (bcrypt, PBKDF2) |
 | **Information Disclosure** | CWE-200 | No password hints, sign-up disabled, anonymous disabled |

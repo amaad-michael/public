@@ -7,9 +7,9 @@
 # user, /var/lib/gitea data, /etc/gitea config, and the built-in SSH
 # server (web 3000, SSH 2222) — the same users, paths, and config
 # posture as the bash installer. It is NOT the containers/gitea/
-# project: that container is a pull-mirror instance with the web
-# installer locked (INSTALL_LOCK), a different job. Do not confuse
-# the two forms.
+# project: that container is the cold-spare form — web installer
+# locked (INSTALL_LOCK), kept proven and stopped, holding no
+# mirrors — a different job. Do not confuse the two forms.
 #
 # Run order mirrors the bash pair:
 #   1. Run this playbook (install tasks). It seeds /etc/gitea/app.ini

@@ -158,7 +158,8 @@ require_debian() {
   # shellcheck disable=SC1091
   . /etc/os-release
   case "${ID:-}" in
-    debian|ubuntu) ;;
+    debian) ;;
+    ubuntu) die "Proxmox VE is Debian-only upstream; Ubuntu hosts are not supported (corrected 2026-12-22: the mapping below named a PVE suite that does not exist on the configure path)" ;;
     *)
       case "${ID_LIKE:-}" in
         *debian*) ;;
@@ -234,13 +235,9 @@ do_install() {
   run_cmd apt-get install -y curl gnupg ca-certificates ifupdown \
     bridge-utils python3 python3-pip
 
-  # Repo codename: Debian uses its own release; Ubuntu maps to the
-  # closest Debian codename exactly as the playbook's set_fact does.
+  # Repo codename: the host's own Debian release (Ubuntu hosts
+  # are refused in require_debian; there is no mapping).
   local repo_codename="$OS_CODENAME"
-  if [[ "$OS_ID" == "ubuntu" ]]; then
-    local major="${VERSION_ID%%.*}"
-    if [[ "$major" -ge 23 ]]; then repo_codename="bookworm"; else repo_codename="bullseye"; fi
-  fi
   # The release key is a trust root — apt trusts everything it signs —
   # so verify it against its pinned fingerprint before installing it.
   # The fingerprints were computed from the key files served at the URL

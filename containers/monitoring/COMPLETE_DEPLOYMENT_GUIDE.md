@@ -1143,7 +1143,7 @@ docker compose exec headscale headscale preauthkeys create --user admin
 - ✓ Grafana: sign-up disabled, anonymous disabled, CSRF cookies
 - ✓ Vaultwarden: HTTPS enforced, signups disabled
 - ✓ Ntfy: deny-all auth (topics require permission)
-- ✓ Headscale: DB encryption, ACL policy enforced
+- ✓ Headscale: ACL policy enforced (database unencrypted at rest — Headscale has no DB encryption; protected by host access control)
 
 **Operational:**
 

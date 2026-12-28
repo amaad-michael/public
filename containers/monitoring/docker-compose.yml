@@ -115,6 +115,7 @@ services:
     volumes:
       - alertmanager_data:/alertmanager
       - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./ntfy.token:/etc/alertmanager/ntfy.token:ro
     command:
       - '--config.file=/etc/alertmanager/alertmanager.yml'
       - '--storage.path=/alertmanager'

@@ -9,9 +9,13 @@
 #     grantable through cap_add alone for arbitrary host drives.
 #   - /dev mounted through from the host — the drive nodes must
 #     exist inside the container; smartctl opens them read-write.
-#   - pid: host — the harvest names its report after the hostname
-#     and the health check reads host /proc state; without the host
-#     pid namespace both would describe the container, not the host.
+#   - pid: host — the health check reads host /proc state, and the
+#     harvest reads the host's /etc/hostname through the host
+#     init's root (/proc/1/root) to name its report after the HOST;
+#     without the host pid namespace both would describe the
+#     container, not the host. (A container's own `hostname` is its
+#     UTS name, not the host's; the script no longer uses it when a
+#     host /etc/hostname is readable.)
 # Run this collector only on a host you trust it with, one-shot,
 # and remove it after:  docker compose run --rm health-smart
 # An optional /dev/sdX argument limits the harvest to one drive:
