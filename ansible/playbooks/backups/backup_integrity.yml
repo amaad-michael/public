@@ -5,14 +5,11 @@
 #   generate: find . -type f ! -name "manifest-*.sha256" -print0 |
 #             xargs -0 sha256sum > manifest-YYYYMM.sha256
 #   verify:   sha256sum --quiet -c <most recent manifest-*.sha256>
-# (usage guide: scripts/backups/backup_integrity_tool_guide-v1.md)
+# (usage guide: scripts/backups/backup_integrity_tool_guide-v1.1.md)
 #
-# A second bash implementation exists in
-# scripts/monitoring/local_backups_checker.sh — a different interface
-# (--generate/--verify, a single backup.manifest name, hand-rolled
-# verification loop, verify_*.log files). This playbook follows the
-# primary tool only; manifests from the two bash tools are the same
-# sha256sum format, but their file naming differs.
+# This playbook follows the primary tool only. A second bash
+# implementation, scripts/monitoring/local_backups_checker.sh,
+# was removed on 2026-10-22 and no longer ships.
 #
 # Byte compatibility is the design constraint: the manifest this
 # playbook generates is produced by the identical find/sha256sum

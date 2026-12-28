@@ -26,10 +26,9 @@ pre-publication repo scanner.
 
 Eight scripts across three variants, that take a fresh
 Debian-family or RHEL-family install to a hardened baseline. The
-conservative variant is the workflow default; the standard and
-standard variant runs to v1.4, the conservative to v1.3, and the
-legacy variant stops
-at v1.2. All are run as root on
+conservative variant is the workflow default; the standard
+variant runs to v1.4, the conservative to v1.3, and the legacy
+variant stops at v1.2. All are run as root on
 the target, right after a clean install.
 
 ### Pre-flight (read before running anything)
@@ -136,7 +135,8 @@ Within each variant, v1.1 changes two things relative to v1:
   way. Note that the v1.1 scripts' own end-of-run summary still prints
   the old 30-day line; the written config is 14 days.
 
-Legacy v1.1 also sets sshd `LogLevel INFO` where v1 used `VERBOSE`.
+The legacy variant has no v1.1 release (its line runs v1 to v1.2);
+the v1.1 notes above describe the standard and conservative step.
 
 After any variant, run `sudo lynis audit system` for the follow-up
 audit, as the scripts themselves suggest.
@@ -441,3 +441,7 @@ on an existing archive:
 An archive that fails either check is not safe to upload. The
 7z lookup tries 7z, then 7zz on PATH, then
 ~/workspace/tools/bin/7zz.
+
+## Guides
+
+- `ssh_hardening_bernstein_stack-v2.1.md` — The Bernstein SSH hardening stack guide.

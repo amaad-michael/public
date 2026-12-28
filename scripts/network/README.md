@@ -41,11 +41,11 @@ canonical one.
 | Script | Host | Firewall | Policy summary |
 | --- | --- | --- | --- |
 | `pi0_firewall_setup-v1.1.sh` | pi0 | UFW | DNS pair host: LAN DNS in, default deny in/out with a scoped egress allowlist |
-| `pi1_firewall_setup-v1.1.sh` | pi1 | firewalld | Gitea host: 3000/2222 from the LAN, node_exporter 9100 to neo1 (.105) only |
-| `pi2_firewall_setup-v1.1.sh` | pi2 | UFW | MariaDB host: 3306 from the LAN, scoped egress allowlist |
+| `pi1_firewall_setup-v1.1.sh` | pi1 | firewalld | Gitea host: 3000/2222/8222 and Cockpit from the LAN, node_exporter 9100 to neo1 (.105) only |
+| `pi2_firewall_setup-v1.1.sh` | pi2 | UFW | MariaDB host: 3306 denied from the LAN, scoped egress allowlist |
 | `pi3_firewall_setup-v1.0.sh` | pi3 | firewalld | LAMP/Jenkins host: 80/443/8080 from the LAN, 9100 to .105 only |
 | `pi4_firewall_setup-v1.1.sh` | pi4 | UFW | DNS pair host: LAN DNS in, scoped egress allowlist |
-| `neo1_firewall_setup-v1.0.sh` | neo1 | UFW | Observability host: 53/3000/9090/9093/9095 from the LAN, scoped egress allowlist |
+| `neo1_firewall_setup-v1.0.sh` | neo1 | UFW | Observability host: 22/53/3002/8081/9091/9100 from the LAN (Alertmanager 9093 and Blackbox 9115 loopback-only), scoped egress allowlist |
 | `cpu_llm_firewall_setup-v1.1.sh` | OptiPlex (cpu-llm) | UFW | 8080/9090 from the LAN, 9100 to .105 only, defaults set before the SSH rule |
 | `gpu_llm_firewall_setup-v1.0.sh` | GPU box (gpu-llm) | firewalld | 8080/11434/8888/9090 from the LAN, 9100 to .105 only |
 
@@ -137,3 +137,7 @@ line. Each target gets a service and version scan with the built-in
 a timestamped directory in the current directory,
 `nmap_vuln_results_YYYYMMDD_HHMMSS/`, one `<target>_vuln_scan.txt`
 file per target.
+
+## Guides
+
+- `homelab_firewall_guide-v1.6.md` — The homelab firewall guide for the per-host scripts above.

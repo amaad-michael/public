@@ -22,13 +22,13 @@ chmod 600 "$LOG_FILE"
 echo "--- User Crontabs ---" >> "$LOG_FILE"
 getent passwd | awk -F: '$3 >= 1000 && $7 ~ /bash|sh/ {print $1}' | while read -r user; do
     echo "User: $user" >> "$LOG_FILE"
-    crontab -u "$user" -l 2>/dev/null || echo "No crontab for $user" >> "$LOG_FILE"
+    crontab -u "$user" -l >> "$LOG_FILE" 2>/dev/null || echo "No crontab for $user" >> "$LOG_FILE"
     echo "" >> "$LOG_FILE"
 done
 
 # System-wide crontab
 echo "--- /etc/crontab ---" >> "$LOG_FILE"
-cat /etc/crontab 2>/dev/null || echo "No /etc/crontab found" >> "$LOG_FILE"
+cat /etc/crontab >> "$LOG_FILE" 2>/dev/null || echo "No /etc/crontab found" >> "$LOG_FILE"
 echo "" >> "$LOG_FILE"
 
 # /etc/cron.d/
@@ -44,7 +44,7 @@ done
 # /etc/cron.{hourly,daily,weekly,monthly}
 for dir in hourly daily weekly monthly; do
     echo "--- /etc/cron.$dir/ ---" >> "$LOG_FILE"
-    ls -l "/etc/cron.$dir" 2>/dev/null || echo "/etc/cron.$dir not found" >> "$LOG_FILE"
+    ls -l "/etc/cron.$dir" >> "$LOG_FILE" 2>/dev/null || echo "/etc/cron.$dir not found" >> "$LOG_FILE"
     echo "" >> "$LOG_FILE"
 done
 

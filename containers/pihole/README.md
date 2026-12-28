@@ -156,7 +156,8 @@ in the named volumes either way.
 
 Both containers run with `cap_drop: ALL` and
 `no-new-privileges: true`. Pi-hole adds back only the capabilities it
-needs (`NET_BIND_SERVICE`, `CHOWN`, `SETUID`, `SETGID`, `SETFCAP`); if
+needs (`NET_BIND_SERVICE`, `CHOWN`, `SETUID`, `SETGID`, `SETFCAP`,
+`DAC_OVERRIDE`, `FOWNER`); if
 its healthcheck flaps or the logs show capability errors, the compose
 comments name `NET_RAW` as the first suspect to add. Resource limits
 are 0.5 CPU and 256M for Pi-hole, 0.25 CPU and 128M for Unbound.

@@ -11,7 +11,8 @@ The Jinja templates the playbooks render live in `templates/`
 
 The Ansible form of the secure-server-init family
 (`scripts/security/secure_server_init-v1.1.sh` and its conservative
-and legacy v1.1 variants), applying the whole baseline as a unit, in
+v1.1 variant; the legacy line has no v1.1 and runs to v1.2),
+applying the whole baseline as a unit, in
 the bash scripts' own order:
 
 1. System update, with automatic patching disabled (unattended-
@@ -41,13 +42,13 @@ defaults:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `secure_init_variant` | `standard` | `standard`, `conservative` or `legacy`, matching the three v1.1 bash variants (crypto and auth policy, fail2ban retries, legacy pwquality and pam_faillock) |
+| `secure_init_variant` | `standard` | `standard`, `conservative` or `legacy`, matching the three bash variants at their v1.1-era baseline (crypto and auth policy, fail2ban retries, legacy pwquality and pam_faillock) |
 | `secure_init_user` | `michael` | The admin user the scripts bake in |
 | `secure_init_ssh_port` | `22` | The one port the whitelist firewall opens |
 
 ```bash
-ansible-playbook -i ansible/hosts playbooks/security/secure_server_init.yml --limit <host>
-ansible-playbook -i ansible/hosts playbooks/security/secure_server_init.yml --limit <host> -e secure_init_variant=legacy
+ansible-playbook -i ansible/hosts ansible/playbooks/security/secure_server_init.yml --limit <host>
+ansible-playbook -i ansible/hosts ansible/playbooks/security/secure_server_init.yml --limit <host> -e secure_init_variant=legacy
 ```
 
 ⚠️ Pre-flight, identical to the bash scripts: the standard and
@@ -95,8 +96,8 @@ private host key material through a playbook is the wrong shape
 for it.
 
 ```bash
-ansible-playbook -i ansible/hosts playbooks/security/ssh_toolkit.yml
-ansible-playbook -i ansible/hosts playbooks/security/ssh_toolkit.yml --tags controller
+ansible-playbook -i ansible/hosts ansible/playbooks/security/ssh_toolkit.yml
+ansible-playbook -i ansible/hosts ansible/playbooks/security/ssh_toolkit.yml --tags controller
 ```
 
 There is no Docker form: the toolkit operates on the operator's

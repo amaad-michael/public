@@ -4,7 +4,11 @@ Utility scripts for the homelab, grouped by job. Each folder's README is the usa
 
 - [backups](backups/backup_integrity_tool_guide-v1.1.md): SHA-256
   manifest integrity for backup directories
-  (`backup_integrity_tool-v1.sh`).
+  (`backup_integrity_tool-v1.sh`), plus
+  `dev_server_backup_sanitized-v1.0.sh`, a sanitized nightly
+  dev-server backup: one mysqldump per database and one tar per
+  web root, gzip -9, with the database password read from the
+  environment.
 - [gaming](gaming/README.md): lsfg-vk installer, Lossless Scaling frame
   generation on Nobara Linux.
 - [gpu_bench](gpu_bench/README.md): multi-backend GPU benchmark and
@@ -20,8 +24,9 @@ Utility scripts for the homelab, grouped by job. Each folder's README is the usa
   the OptiPlex, and the NanoPi pool, a llama-ui container deploy, and
   the Open Terminal file service.
 - [monitoring](monitoring/README.md): local and remote cron checkers,
-  the monitoring-stack deploy wrapper, and the SMART harvest for
-  the fleet.
+  the monitoring-stack deploy wrapper, the SMART harvest for
+  the fleet, the Extended Observability Stack controller, the
+  journal-persistence audit, and the guest_health VM health kit.
 - [network](network/README.md): firewall audit and host firewall
   setup, plus the nmap scan set (ad hoc, hourly, monthly, vuln).
 - [ops_toolkit](ops_toolkit/README.md): six Bash jobs with systemd

@@ -230,13 +230,13 @@ do_status() {
 # without running any of them. The Docker warm-spare Pi-hole/Unbound
 # pair is a different stack and is never touched.
 
-UNINSTALL_SERVICES=(ntfy node_exporter blackbox_exporter alertmanager prometheus grafana pihole-backup unbound-backup)
-UNINSTALL_TIMERS=(pihole-backup unbound-backup)
+UNINSTALL_SERVICES=(ntfy node_exporter blackbox_exporter alertmanager prometheus grafana pihole_backup unbound_backup)
+UNINSTALL_TIMERS=(pihole_backup unbound_backup)
 UNINSTALL_BINARIES=(prometheus promtool alertmanager amtool blackbox_exporter node_exporter ntfy)
 UNINSTALL_SBIN=(pihole_backup.sh unbound_backup.sh)
 UNINSTALL_CONFIG_DIRS=(/etc/prometheus /etc/alertmanager /etc/blackbox /etc/ntfy /etc/grafana)
 UNINSTALL_DATA_DIRS=(/var/lib/prometheus /var/lib/alertmanager /var/lib/grafana /var/lib/ntfy)
-UNINSTALL_USERS=(prometheus alertmanager blackbox ntfy grafana backup)
+UNINSTALL_USERS=(prometheus alertmanager blackbox nodeexp ntfy grafana backup)
 
 uninstall_rm() {
   local path=$1

@@ -36,12 +36,12 @@
     ops_toolkit_src_dir: "{{ playbook_dir }}/../../../scripts/ops_toolkit"
     ops_toolkit_manage_systemd_state: true
     ops_toolkit_jobs:
-      - sys-health
-      - backup-verify
-      - log-clean
-      - cert-expiry-audit
-      - service-uptime
-      - tmp-clean
+      - sys_health
+      - backup_verify
+      - log_clean
+      - cert_expiry_audit
+      - service_uptime
+      - tmp_clean
 
   tasks:
     - name: Fail on unsupported OS family

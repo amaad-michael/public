@@ -93,3 +93,7 @@ database, avatars). For a portable snapshot:
 `docker compose exec gitea gitea dump` writes a self-contained archive
 inside the container's data area; copy it out and keep it with the
 other backups.
+
+## Guides
+
+- `gitea_github_backup_guide-v1.1.md` — Backing Gitea up to GitHub.

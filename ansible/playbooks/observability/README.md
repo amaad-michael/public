@@ -30,8 +30,12 @@ ansible-playbook -i hosts playbooks/observability/neo1-observability.yml -l neo1
   checksum-verified, mirroring the kit's zero-guesswork gate. To
   bump a component, update its version and sha256 together from the
   same release's checksum file.
-- The configs, systemd units, and helper scripts under `files/` are
-  byte-identical copies of the native kit's files. The backup
+- The systemd units and the prometheus/alertmanager/alert_rules
+  configs under `files/` are byte-identical copies of the native
+  kit's files; two files differ by design: `configs/grafana.ini`
+  (the native copy adds a [plugins] preinstall_auto_update block)
+  and `files/scripts/ufw.sh` (the Ansible copy adds LAN DNS 53
+  rules for the warm-spare Pi-hole). The backup
   scripts land at `/usr/local/sbin/pihole_backup.sh` and
   `/usr/local/sbin/unbound_backup.sh`, as in the kit; the kit's
   `ufw.sh` and `verify.sh` are installed as
