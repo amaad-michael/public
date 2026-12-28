@@ -103,7 +103,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; 
 
 #### Vaultwarden (CWE-200: Info Disclosure, CWE-284: Access Control)
 
-- `DOMAIN=https://vaultwarden.localhost:8000` (HTTPS enforcement)
+- `DOMAIN=https://vaultwarden.localhost` (HTTPS enforcement)
 - `SHOW_PASSWORD_HINT=false` (no password enumeration)
 - `INVITATION_ORG_NAME=Standby` (no user enumeration)
 - `ORG_CREATION_USERS=` (empty: no user can create orgs)

@@ -99,7 +99,7 @@ them.
 | Ntfy | 8081 | deny-all auth | ✓ |
 | step-ca | 9000 | Self-signed, encrypted | ✓ |
 | Headscale | 8082, 3478/udp | DB not encrypted at rest (host access control), ACL policy | ✓ |
-| Vaultwarden | 8000 | No signups; plain HTTP on 8000 (DOMAIN declares an https:// URL, but no TLS is configured in the service) | ✓ |
+| Vaultwarden | 443 (via Traefik) | No signups; HTTPS via the Traefik route at vaultwarden.localhost, no direct host port | ✓ |
 | Uptime Kuma | 3001 | UI only, health checks | ✓ |
 
 ---
@@ -116,15 +116,15 @@ them.
 **Network-Level:**
 
 - Isolated bridge (standby-net)
-- Rate limiting (100/min avg, 200 burst — RateLimitAuth attached to the api and dashboard routers in traefik.yml)
+- Rate limiting (100/min avg, 200 burst — RateLimitAuth attached to the api, dashboard, and vaultwarden routers in traefik.yml)
 - Security headers (CSP, HSTS, X-Frame-Options)
-- Every service publishes host ports on all interfaces (9090, 3000, 9093, 80/443/8080, 8081, 9000, 8082 + 3478/udp, 8000, 3001) — scope them at the host firewall
+- Every service publishes host ports on all interfaces (9090, 3000, 9093, 80/443/8080, 8081, 9000, 8082 + 3478/udp, 3001) — scope them at the host firewall
 
 **Application-Level:**
 
 - Prometheus: Admin API disabled
 - Grafana: Sign-up disabled, secure cookies
-- Vaultwarden: No signups; plain HTTP on 8000 (no TLS in the service — terminate externally)
+- Vaultwarden: No signups; HTTPS terminated at Traefik (vaultwarden.localhost), no direct host port
 - Ntfy: deny-all auth
 - Headscale: DB not encrypted at rest (host access control), ACL
 

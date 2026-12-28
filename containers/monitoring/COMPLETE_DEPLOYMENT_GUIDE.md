@@ -28,7 +28,7 @@
 
 - Docker with the Compose v2 plugin installed on the host
 - 4+ GB RAM available
-- No port conflicts (80, 443, 3000, 8000, 8080, 8081, 8082, 9000, 9090, 9093, 3001, 3478)
+- No port conflicts (80, 443, 3000, 8080, 8081, 8082, 9000, 9090, 9093, 3001, 3478)
 
 ### 30-Second Deployment
 
@@ -73,7 +73,7 @@ docker compose ps | grep -c "healthy"  # Should show 9
 | **Ntfy** | 8081 | Push notifications | deny-all auth |
 | **step-ca** | 9000 | Certificate authority | Self-signed, encrypted |
 | **Headscale** | 8082 | VPN orchestration | SQLite volume, ACL policy |
-| **Vaultwarden** | 8000 | Password manager | HTTPS enforced, no signups |
+| **Vaultwarden** | 443 (via Traefik) | Password manager | HTTPS enforced, no signups |
 | **Uptime Kuma** | 3001 | Status monitoring | UI only, health checks |
 
 ### Network Isolation
@@ -101,7 +101,7 @@ docker compose ps | grep -c "healthy"  # Should show 9
 - Health checks for all services
 - Network isolation enforced
 
-**traefik.yml** (98 lines)
+**traefik.yml** (116 lines)
 
 - Reverse proxy configuration
 - Security headers (CSP, HSTS, X-Frame-Options)
@@ -474,10 +474,8 @@ services:
     container_name: standby-vaultwarden
     networks:
       - standby-net
-    ports:
-      - "8000:80"
     environment:
-      - DOMAIN=https://vaultwarden.localhost:8000
+      - DOMAIN=https://vaultwarden.localhost
       - LOG_LEVEL=info
       - EXTENDED_LOGGING=true
       - LOG_FILE=/data/vaultwarden.log
@@ -636,6 +634,24 @@ http:
         - BasicAuth
       tls:
         certResolver: letsencrypt
+
+    vaultwarden-router:
+      rule: "Host(`vaultwarden.localhost`)"
+      service: vaultwarden-service
+      entryPoints:
+        - websecure
+      middlewares:
+        - SecurityHeaders
+        - RateLimitAuth
+        - BasicAuth
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    vaultwarden-service:
+      loadBalancer:
+        servers:
+          - url: "http://vaultwarden:80"
 
 log:
   level: INFO
@@ -1006,7 +1022,7 @@ ls -1 docker-compose.yml traefik.yml prometheus.yml alertmanager.yml \
 echo "✓ All 8 config files present"
 
 # Check port availability
-sudo netstat -tlnp | grep -E ":(80|443|9090|3000|8080|8081|9000|8082|8000|3001)" || \
+sudo netstat -tlnp | grep -E ":(80|443|9090|3000|8080|8081|9000|8082|3001)" || \
 echo "✓ All ports available"
 ```
 
@@ -1052,7 +1068,7 @@ created until signups are temporarily enabled:
 ```bash
 # 1. Set SIGNUPS_ALLOWED=true in docker-compose.yml
 # 2. docker compose up -d vaultwarden
-# 3. Navigate to http://localhost:8000 in browser
+# 3. Navigate to https://vaultwarden.localhost in browser
 # 4. Click "Create Account"
 # 5. Email: admin@standby
 # 6. Master Password: (strong password, write it down!)

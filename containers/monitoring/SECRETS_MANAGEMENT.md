@@ -152,7 +152,7 @@ receivers:
 # Signups are disabled in the shipped compose (SIGNUPS_ALLOWED=false).
 # 1. Temporarily set SIGNUPS_ALLOWED=true in docker-compose.yml
 #    and recreate the service: docker compose up -d vaultwarden
-# 2. Navigate to http://localhost:8000
+# 2. Navigate to https://vaultwarden.localhost
 # 3. Create master account (this becomes ADMIN)
 # 4. Enable 2FA immediately
 # 5. Save recovery codes securely

@@ -86,6 +86,24 @@ http:
       tls:
         certResolver: letsencrypt
 
+    vaultwarden-router:
+      rule: "Host(`vaultwarden.localhost`)"
+      service: vaultwarden-service
+      entryPoints:
+        - websecure
+      middlewares:
+        - SecurityHeaders
+        - RateLimitAuth
+        - BasicAuth
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    vaultwarden-service:
+      loadBalancer:
+        servers:
+          - url: "http://vaultwarden:80"
+
 log:
   level: INFO
 

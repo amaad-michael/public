@@ -21,7 +21,7 @@
 | Headscale | 8082 | VPN control plane |
 | Headscale Metrics | 9091 | Prometheus metrics |
 | Headscale UDP | 3478 | DERP relay |
-| Vaultwarden | 8000 | Password manager |
+| Vaultwarden | 443 (via Traefik) | Password manager |
 | Uptime Kuma | 3001 | Status monitoring |
 
 **LLM stack ports (unchanged):**
@@ -111,7 +111,7 @@ docker compose logs -f headscale
 | Ntfy | http://localhost:8081 | N/A |
 | step-ca | https://localhost:9000 | Generated on first run |
 | Headscale | http://localhost:8082 | Configure after startup |
-| Vaultwarden | http://localhost:8000 | Signups disabled; see the first-account procedure below |
+| Vaultwarden | https://vaultwarden.localhost | Signups disabled; see the first-account procedure below |
 | Uptime Kuma | http://localhost:3001 | Set on first access |
 
 ---
@@ -141,7 +141,7 @@ docker compose logs -f headscale
      created as-is. Temporarily set `SIGNUPS_ALLOWED=true` in
      docker-compose.yml and recreate the service:
      `docker compose up -d vaultwarden`
-   - Navigate to <http://localhost:8000>
+   - Navigate to <https://vaultwarden.localhost>
    - Create master account
    - Enable 2FA
    - Set `SIGNUPS_ALLOWED` back to `false` in
@@ -210,7 +210,7 @@ docker network ls
 docker network inspect $(docker network ls | grep standby-net | awk '{print $1}')
 
 # Verify no port conflicts
-sudo netstat -tlnp | grep -E ':(80|443|9090|3000|8080|8081|8000|3001)'
+sudo netstat -tlnp | grep -E ':(80|443|9090|3000|8080|8081|3001)'
 ```
 
 ---
