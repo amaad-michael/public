@@ -310,10 +310,8 @@ services:
     container_name: standby-vaultwarden
     networks:
       - standby-net
-    ports:
-      - "8000:80"
     environment:
-      - DOMAIN=https://vaultwarden.localhost:8000
+      - DOMAIN=https://vaultwarden.localhost
       - LOG_LEVEL=info
       - EXTENDED_LOGGING=true
       - LOG_FILE=/data/vaultwarden.log

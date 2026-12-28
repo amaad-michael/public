@@ -207,7 +207,7 @@ GF_AUTH_ANONYMOUS_ENABLED=false
 ### Vaultwarden
 
 ```
-DOMAIN=https://vaultwarden.localhost:8000
+DOMAIN=https://vaultwarden.localhost
 SHOW_PASSWORD_HINT=false
 INVITATION_ORG_NAME=Standby
 ORG_CREATION_USERS=          # Empty = no user can create orgs

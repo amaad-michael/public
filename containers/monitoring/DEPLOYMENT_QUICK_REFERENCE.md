@@ -19,7 +19,7 @@ chmod 600 .env
 docker compose config > /dev/null && echo "✓ Syntax OK"
 
 # 4. Check port conflicts
-sudo netstat -tlnp | grep -E ":80|:443|:9090|:3000|:8080|:8081|:9000|:8082|:8000|:3001"
+sudo netstat -tlnp | grep -E ":80|:443|:9090|:3000|:8080|:8081|:9000|:8082|:3001"
 ```
 
 ## 🚀 Deployment
@@ -46,7 +46,7 @@ docker compose ps | grep -E "healthy|unhealthy"
 # 3. Create the Vaultwarden master account
 # Signups are disabled in the shipped compose (SIGNUPS_ALLOWED=false):
 # temporarily set it to true in docker-compose.yml, recreate
-# vaultwarden, navigate to http://localhost:8000 and create the
+# vaultwarden, navigate to https://vaultwarden.localhost and create the
 # account + enable 2FA, then set it back to false and recreate again
 
 # 4. Grafana admin password
@@ -89,7 +89,7 @@ docker compose exec uptime-kuma curl -f http://localhost:3001/ 2>/dev/null && ec
 | Ntfy | http://localhost:8081 | None (deny-all auth) |
 | step-ca | https://localhost:9000 | (self-signed) |
 | Headscale | http://localhost:8082 | Configure after init |
-| Vaultwarden | http://localhost:8000 | Signups disabled; see the first-account procedure above |
+| Vaultwarden | https://vaultwarden.localhost | Signups disabled; see the first-account procedure above |
 | Uptime Kuma | http://localhost:3001 | Configure after init |
 
 ## ✅ Verify Isolation from LLM Stack
