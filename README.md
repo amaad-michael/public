@@ -38,6 +38,9 @@ The repo root also carries `CODEOWNERS` and the shared config
 dotfiles (`.gitignore`, `.gitattributes`, `.editorconfig`, `.mdlrc`,
 `.yamllint`, `.pre-commit-config.yaml`, `.gitleaks.toml`), and `.github/` holds the
 Dependabot config, the PR template, and the CI and security workflows.
+Also at the root: [github_star_list.md](github_star_list.md), a
+curated list of projects worth starring, with a companion script
+under `scripts/git/` that stars them all in one run.
 
 ## 🔀 How this repo is maintained
 
