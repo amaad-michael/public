@@ -112,7 +112,7 @@ PATTERNS_FAIL=(
     "GitLab token|glpat-[A-Za-z0-9_-]{20,}"
     "Slack token|xox[baprs]-[A-Za-z0-9-]{10,}"
     "Stripe key|sk_(live|test)_[A-Za-z0-9]{10,}"
-    "Private key material|-----[ ]BEGIN[ ]((RSA|DSA|EC|OPENSSH)[ ])?PRIVATE[ ]KEY-----"
+    "Private key material|-----BEGIN[ ]((RSA|DSA|EC|OPENSSH)[ ])?PRIVATE[ ]KEY-----"
     "PuTTY key file|PuTTY-User-Key""-File"
     "URL with embedded credentials|[a-zA-Z][a-zA-Z0-9+.-]*://[^/[:space:]:]+:[^/[:space:]@]+@"
     "Password assignment|password[\"']?[[:space:]]*[:=][[:space:]]*(\"[^\"]{4,}\"|'[^']{4,}'|[^\"'[:space:],;}]{4,})"

@@ -12,7 +12,13 @@ and no systemd.
 | `llm_lb_setup.yml` + `llm_lb.conf.j2` (nginx LB, `least_conn`) | `llm-lb` service + `llm_lb.conf` |
 | Models downloaded to `~/models` on each board | Host models directory mounted read-only at `/models` |
 
-The two backends mirror his two NanoPi boards: the heavy node serves
+Deployment status: not deployed. The NanoPi pool plan was
+dropped entirely on 2026-11-09; pi2 is the fleet LAMP host
+only and neo1 carries no load-balancer role. This stack stays
+in the repo as the container form of the Ansible original.
+The recorded local LLM architecture is gpu-llm primary with
+a cpu-llm fallback. The two backends mirror his two NanoPi
+boards: the heavy node serves
 the 7B model the 4GB board runs, the light node the 1.5B model from
 the 2GB board. The load balancer prefers whichever backend is least
 busy (`least_conn`, the Jinja original's choice, made so heavy

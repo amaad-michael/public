@@ -198,3 +198,7 @@ matches the footprint of
 Cloudflare when the pihole binary was present). Unit handling
 resolves whatever suffix a unit file carries (`.service`, `.timer`,
 `.socket`, and so on); it never assumes `.service`.
+
+## Guides
+
+- `pihole_blocklists_guide-v1.1.md` — Pi-hole blocklist setup.

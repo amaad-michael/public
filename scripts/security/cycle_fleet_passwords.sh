@@ -169,7 +169,7 @@ rows = []
 with open(src, 'r', encoding='utf-8') as fh:
     for lineno, raw in enumerate(fh, 1):
         line = raw.rstrip('\n')
-        if not line.strip() or line.lstrip().startswith('#'):
+        if not line.strip() or line.lstrip().startswith('#') or line.strip() in ('---', '...'):
             continue
         m = re.match(r'^  ([A-Za-z0-9_.-]+):\s*$', line)
         if m:

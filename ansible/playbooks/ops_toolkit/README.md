@@ -30,12 +30,12 @@ The schedule each timer carries:
 
 | Job | Schedule (from the timer unit) |
 |---|---|
-| `sys-health` | Sunday 04:00 |
-| `backup-verify` | daily 03:30 |
-| `log-clean` | 1st of month 03:00 |
-| `cert-expiry-audit` | 1st of month 03:30 |
-| `service-uptime` | Sunday 04:30 |
-| `tmp-clean` | Monday 02:30 |
+| `sys_health` | Sunday 04:00 |
+| `backup_verify` | daily 03:30 |
+| `log_clean` | 1st of month 03:00 |
+| `cert_expiry_audit` | 1st of month 03:30 |
+| `service_uptime` | Sunday 04:30 |
+| `tmp_clean` | Monday 02:30 |
 
 All timers keep `Persistent=true` and `RandomizedDelaySec=15m`.
 

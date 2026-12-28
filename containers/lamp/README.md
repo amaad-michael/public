@@ -77,3 +77,7 @@ those mounts until they are relabeled (`:Z`). See "Running
 these stacks on Rocky with Podman" in the containers README
 for the full picture; that section records the 2026-12-01 pi3
 shakedown, which used this stack as its vehicle.
+
+## Guides
+
+- `lamp_docker_deployment_guide-v1.1.md` — Deploying the LAMP stack in Docker.

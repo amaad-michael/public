@@ -90,3 +90,7 @@ the OCCT backend is for.
 `OCCT_BIN` / `SUPERPOSITION_BIN` / `GRAVITYMARK_BIN` override backend
 resolution, so the full pipeline can be exercised against fixture GPUs
 and stub backends.
+
+## Guides
+
+- `gpu_stress_test_guide-v1.0.md` — GPU stress testing.
