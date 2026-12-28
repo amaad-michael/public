@@ -60,10 +60,12 @@ directories are mounted and ends with `Cron job collection complete.`
 ## 🔧 Usage
 
 Mounted mode, report saved to a file (mode 0600, like the bash
-checkers' logs):
+checkers' logs). The compose bind-mounts `./output` to `/output`:
+use that path, because `--rm` deletes the container on exit and
+`/tmp` is a tmpfs — a report written to `/tmp` dies with the run:
 
 ```bash
-docker compose run --rm cron-audit --root /host --output /tmp/cron-report.log
+docker compose run --rm cron-audit --root /host --output /output/cron-report.log
 ```
 
 SSH mode, whole fleet (addresses from `ansible/hosts`):

@@ -15,5 +15,15 @@ route:
 receivers:
   - name: 'default'
     webhook_configs:
+      # This stack's ntfy is deny-all (auth-default-access in the
+      # guide's server.conf), so the webhook authenticates with a
+      # Bearer token, the same shape as the neo1 stack: create an
+      # ntfy user with write access to the alerts topic, put its
+      # token in ./ntfy.token beside the compose file (mounted
+      # read-only into the alertmanager container), never in git.
       - url: 'http://standby-ntfy:80/ntfy/alerts'
         send_resolved: true
+        http_config:
+          authorization:
+            type: Bearer
+            credentials_file: /etc/alertmanager/ntfy.token

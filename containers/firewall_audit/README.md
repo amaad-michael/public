@@ -66,10 +66,13 @@ Findings section; on a host with an active firewall there is no
 
 ## 🔧 Usage
 
-Report saved to a file (mode 0600, like the bash audit's logs):
+Report saved to a file (mode 0600, like the bash audit's logs).
+The compose bind-mounts `./output` to `/output`: use that path,
+because `--rm` deletes the container on exit and `/tmp` is a
+tmpfs — a report written to `/tmp` dies with the run:
 
 ```bash
-docker compose run --rm firewall-audit --output /tmp/firewall-report.log
+docker compose run --rm firewall-audit --output /output/firewall-report.log
 ```
 
 ## Notes

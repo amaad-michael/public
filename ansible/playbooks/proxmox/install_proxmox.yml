@@ -9,7 +9,8 @@
 # FILE    : install_proxmox.yml
 # STEP    : 1 of 5
 # PURPOSE : Install Proxmox VE on any Debian-based host
-#           (Debian 11/12, Ubuntu 22.04/24.04 — auto-detected)
+#           (Debian 11/12 — auto-detected; Ubuntu refused:
+#           PVE is Debian-only upstream)
 #
 # RUN     : ansible-playbook -i inventory.ini install_proxmox.yml --ask-become-pass
 #
@@ -132,10 +133,14 @@
         pve_repo_codename: "{{ ansible_distribution_release }}"
       when: ansible_distribution == "Debian"
 
-    # Ubuntu uses Debian base — map Ubuntu release to closest Debian codename
-    - name: Set Proxmox repo codename (Ubuntu → Debian mapping)
-      ansible.builtin.set_fact:
-        pve_repo_codename: "{{ 'bookworm' if ansible_distribution_version is version('23', '>=') else 'bullseye' }}"
+    # Ubuntu is refused, not mapped: PVE is Debian-only upstream,
+    # and configure/prep write the repo with the host's own
+    # codename, which on Ubuntu names a PVE suite that does not
+    # exist (corrected 2026-12-22; the README no longer advertises
+    # Ubuntu as a host target).
+    - name: Refuse Ubuntu hosts
+      ansible.builtin.fail:
+        msg: "Proxmox VE is Debian-only upstream; this host reports Ubuntu. Install on Debian 11/12 instead."
       when: ansible_distribution == "Ubuntu"
 
     - name: Refuse if no pinned fingerprint for the Proxmox release key

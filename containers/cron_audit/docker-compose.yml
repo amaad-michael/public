@@ -22,6 +22,11 @@ services:
       # /host/var/spool/cron/crontabs/<user>).
       - /etc:/host/etc:ro
       - /var/spool/cron:/host/var/spool/cron:ro
+      # Report output: --rm deletes the container on exit and /tmp
+      # is a tmpfs, so an --output under /tmp dies with the run.
+      # Write reports under /output; they land in ./output beside
+      # this compose file and survive (fixed 2026-12-22).
+      - ./output:/output
     restart: "no"
     security_opt:
       - no-new-privileges:true

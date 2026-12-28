@@ -44,7 +44,13 @@ ansible-galaxy collection install community.general community.proxmox
 
 **Target host:**
 
-- Debian 11/12 or Ubuntu 22.04/24.04
+- Debian 11/12 only. Proxmox VE is Debian-only upstream;
+  Ubuntu is not a supported host target (an earlier form
+  advertised 22.04/24.04 and mapped them to a Debian codename
+  at install, but configure/prep wrote the PVE repo with the
+  raw Ubuntu codename — a suite that does not exist. The
+  advertisement was corrected 2026-12-22; install refuses
+  Ubuntu. Ubuntu remains a guest template choice.)
 - Static IP configured before running
 - SSH key-based access to a root or sudo user
 - FQDN set or added to `/etc/hosts`

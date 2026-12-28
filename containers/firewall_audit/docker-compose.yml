@@ -21,11 +21,20 @@ services:
     image: firewall-audit:bookworm
     container_name: firewall-audit
     network_mode: host
+    # Host PID namespace too: the listener section resolves socket
+    # PIDs to commands with ps, and in the container's own PID
+    # namespace no host process is visible (fixed 2026-12-22).
+    pid: host
     volumes:
       # The host's firewall configuration directories, read-only, so
       # the "Recent Firewall Changes" section can stat the same
       # files the bash audit stats over SSH.
       - /etc/firewalld:/etc/firewalld:ro
+      # Report output: --rm deletes the container on exit and /tmp
+      # is a tmpfs, so an --output under /tmp dies with the run.
+      # Write reports under /output; they land in ./output beside
+      # this compose file and survive (fixed 2026-12-22).
+      - ./output:/output
     restart: "no"
     security_opt:
       - no-new-privileges:true

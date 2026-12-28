@@ -83,7 +83,16 @@ info "drives (${#DRIVES[@]}): ${DRIVES[*]:-none}"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$OUTPUT_DIR"
-HOST_NAME=$(hostname)
+# The HOST's name, not this namespace's: in the container form
+# (pid: host, own UTS namespace) `hostname` returns the
+# container's name, so the report would be named after the
+# container. The host init's root is reachable through the host
+# PID namespace at /proc/1/root, and its /etc/hostname is the
+# host's own; on a bare host /proc/1/root is this same
+# filesystem, so the value is the machine's own either way.
+# Fall back to `hostname` when no /etc/hostname exists.
+HOST_NAME="$(cat /proc/1/root/etc/hostname 2>/dev/null || true)"
+[[ -n "$HOST_NAME" ]] || HOST_NAME=$(hostname)
 COLLECTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 i=0

@@ -28,7 +28,7 @@ The automated playbook is idempotent for the install step: it checks for `/etc/p
 
 The attended playbook downloads the installer, prints instructions, and pauses. You SSH into the host, run `sudo bash /tmp/install_pihole.sh` yourself, and pick a public upstream DNS provider during the install (the playbook switches Pi-hole to Unbound afterwards). Press Enter at the pause when the install finishes; the playbook then verifies `setupVars.conf` exists and continues with the shared steps.
 
-## ⚙️ The shared Unbound configuration
+## ⚙️ The host Unbound configuration
 
 `unbound.conf` runs Unbound as a localhost-only recursive resolver:
 

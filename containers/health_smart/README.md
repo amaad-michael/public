@@ -46,8 +46,10 @@ SMART queries are ioctls against the host's physical drives;
 there is no unprivileged container form of that. This project
 therefore runs with `privileged: true`, the host's `/dev` mounted
 through (smartctl opens drive nodes read-write), and `pid: host`
-(so the hostname and `/proc` state describe the host, not the
-container). Treat the collector accordingly:
+(so the `/proc` state describes the host, not the container,
+and the harvest can read the host's `/etc/hostname` through the
+host init's root to name its report after the host — a
+container's own `hostname` is its UTS name, not the host's). Treat the collector accordingly:
 
 - Run it one-shot on a host you control, and let
   `docker compose run --rm` remove it afterwards. It is not a
