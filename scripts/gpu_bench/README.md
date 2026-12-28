@@ -28,7 +28,8 @@ directory on the target machine, `chmod +x` both, and run:
 
 `check` prints the GPU inventory, telemetry availability, and which
 backends resolve. `--probe` additionally captures each template backend's
-`--help` into `~/gpu-bench/probe/` — wire that backend's arguments from
+`--help` into `probe/` under the bench home (the script's own
+directory by default; `GPU_BENCH_HOME` overrides it) — wire that backend's arguments from
 its own help output via the `GPU_BENCH_<BACKEND>_ARGS` environment
 variable rather than trusting third-party flag lists.
 
@@ -64,7 +65,8 @@ gpu-bench latest
 
 ## Artifacts and dashboard
 
-Runs land in `~/gpu-bench/results/<run-id>/` (override with
+Runs land in `<bench home>/results/<run-id>/`; the bench home
+defaults to the script's own directory (override with
 `GPU_BENCH_HOME`):
 
 - `meta.json` — host, backend, mode, API, preset, exit code, elapsed,
@@ -74,7 +76,7 @@ Runs land in `~/gpu-bench/results/<run-id>/` (override with
 - `backend.log` — the backend's full captured output
 - `score.env` — parsed score fields and their provenance
 
-`~/gpu-bench/dashboard.html` is regenerated after every run: latest
+`<bench home>/dashboard.html` is regenerated after every run: latest
 score per lane, run history, and per-run temperature/power charts.
 
 **Score lanes:** a score compares only against runs with the same

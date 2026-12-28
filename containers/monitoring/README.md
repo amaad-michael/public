@@ -45,7 +45,8 @@ cd containers/monitoring
 # 2. Create the host-side .env from the template (DO NOT COMMIT .env)
 cp .env.example .env
 # Set GRAFANA_ADMIN_PASSWORD in .env (generate: openssl rand -base64 32)
-# and add the Traefik hash line (generation: see SECRETS_MANAGEMENT.md):
+# and fill in the TRAEFIK_AUTH_HASH line the template already
+# carries (generation: see SECRETS_MANAGEMENT.md):
 # TRAEFIK_AUTH_HASH=admin:<bcrypt hash>
 chmod 600 .env
 
@@ -94,10 +95,10 @@ them.
 | Prometheus | 9090 | Read-only, 512M limit | ✓ |
 | Grafana | 3000 | Auth required, CSRF protected | ✓ |
 | Alertmanager | 9093 | Published on host port 9093; Ntfy webhook | ✓ |
-| Traefik | 80/443/8080 | BasicAuth, security headers (RateLimitAuth defined, unattached) | ✓ |
+| Traefik | 80/443/8080 | BasicAuth, security headers, rate limiting (RateLimitAuth on the BasicAuth routers) | ✓ |
 | Ntfy | 8081 | deny-all auth | ✓ |
 | step-ca | 9000 | Self-signed, encrypted | ✓ |
-| Headscale | 8082, 3478/udp | DB encrypted, ACL policy | ✓ |
+| Headscale | 8082, 3478/udp | DB not encrypted at rest (host access control), ACL policy | ✓ |
 | Vaultwarden | 8000 | No signups; plain HTTP on 8000 (DOMAIN declares an https:// URL, but no TLS is configured in the service) | ✓ |
 | Uptime Kuma | 3001 | UI only, health checks | ✓ |
 
@@ -115,7 +116,7 @@ them.
 **Network-Level:**
 
 - Isolated bridge (standby-net)
-- Rate limiting (100/min avg, 200 burst — the RateLimitAuth middleware is defined in traefik.yml but not attached to any router)
+- Rate limiting (100/min avg, 200 burst — RateLimitAuth attached to the api and dashboard routers in traefik.yml)
 - Security headers (CSP, HSTS, X-Frame-Options)
 - Every service publishes host ports on all interfaces (9090, 3000, 9093, 80/443/8080, 8081, 9000, 8082 + 3478/udp, 8000, 3001) — scope them at the host firewall
 
@@ -125,7 +126,7 @@ them.
 - Grafana: Sign-up disabled, secure cookies
 - Vaultwarden: No signups; plain HTTP on 8000 (no TLS in the service — terminate externally)
 - Ntfy: deny-all auth
-- Headscale: DB encryption, ACL
+- Headscale: DB not encrypted at rest (host access control), ACL
 
 **Operational:**
 

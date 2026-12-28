@@ -20,8 +20,10 @@
 
 #### Read-Only Root Filesystem (CWE-434: Unrestricted Upload)
 
-- 9/9 services have read-only root (`read_only: true`)
-- Ephemeral tmpfs mounts for /tmp and /var/run
+- 5/9 services have read-only root (`read_only: true`):
+  prometheus, grafana, alertmanager, traefik, ntfy
+- Ephemeral tmpfs mounts for /tmp on those five; /var/run
+  tmpfs on traefik and ntfy only
 - Prevents attacker from writing backdoors/persistence
 
 #### Resource Limits (CWE-400: Uncontrolled Resource Consumption)
@@ -47,7 +49,9 @@
 
 - Dedicated bridge network: `standby-net`
 - Containers on standby-net CANNOT reach LLM stack network
-- Containers on standby-net CANNOT reach external networks
+- Containers on standby-net CAN reach external networks:
+  standby-net is a plain bridge (not `internal: true`) with
+  standard NAT egress
 - All inter-service communication via container DNS (internal)
 
 #### Traefik Security Headers (CWE-79: XSS, CWE-352: CSRF, CWE-1021: Clickjacking)
@@ -59,7 +63,7 @@ X-XSS-Protection: 1; mode=block                 # Legacy XSS filter
 Referrer-Policy: strict-origin-when-cross-origin
 Permissions-Policy: geolocation=(), microphone=(), camera=()  # Permission restrictions
 Strict-Transport-Security: max-age=63072000     # Force HTTPS for 2 years (CWE-327)
-Content-Security-Policy: default-src 'self'    # Inline scripts/styles blocked
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'    # Inline script/style explicitly allowed
 ```
 
 #### Rate Limiting (CWE-400: Brute-force Prevention)
@@ -71,7 +75,8 @@ Content-Security-Policy: default-src 'self'    # Inline scripts/styles blocked
 
 - Traefik Dashboard: BasicAuth required (admin/hash)
 - Traefik API: BasicAuth required
-- All other services: internal-only (no external exposure)
+- All other services: publish their own host ports directly
+  (see Port Mapping); Traefik is not the only exposure path
 
 #### Port Mapping Security
 
@@ -101,7 +106,7 @@ Content-Security-Policy: default-src 'self'    # Inline scripts/styles blocked
 - `DOMAIN=https://vaultwarden.localhost:8000` (HTTPS enforcement)
 - `SHOW_PASSWORD_HINT=false` (no password enumeration)
 - `INVITATION_ORG_NAME=Standby` (no user enumeration)
-- `ORG_CREATION_USERS=` (only admins create orgs)
+- `ORG_CREATION_USERS=` (empty: no user can create orgs)
 - `INVITATIONS_ALLOWED=false` (no external invites)
 - `SIGNUPS_ALLOWED=false` (zero attack surface)
 - `IP_HEADER=X-Real-IP` (accurate audit logging)
@@ -166,11 +171,11 @@ Content-Security-Policy: default-src 'self'    # Inline scripts/styles blocked
 | Attack | CWE | Mitigation |
 |--------|-----|-----------|
 | **Container Escape** | CWE-284 | Capability dropping, read-only FS, no privileged mode |
-| **Privilege Escalation** | CWE-269 | no-new-privileges, dropped setuid/setgid capabilities |
+| **Privilege Escalation** | CWE-269 | no-new-privileges; setuid/setgid capabilities dropped except on ntfy and vaultwarden, which add SETUID/SETGID back |
 | **Lateral Movement** | CWE-284 | Network isolation (standby-net only), inter-service DNS |
 | **Brute-Force Attack** | CWE-307 | Rate limiting (Traefik), account lockout (Grafana) |
-| **Credential Stuffing** | CWE-287 | No signup/invitation, deny-all auth on Ntfy, 2FA enforcement |
-| **XSS (Cross-Site Scripting)** | CWE-79 | HTTPOnly cookies, CSP headers, no inline scripts |
+| **Credential Stuffing** | CWE-287 | No signup/invitation, deny-all auth on Ntfy (2FA is available per account in Grafana and Vaultwarden but is not enforced) |
+| **XSS (Cross-Site Scripting)** | CWE-79 | HTTPOnly cookies, CSP headers (the shipped policy allows inline script/style via 'unsafe-inline') |
 | **CSRF (Cross-Site Request Forgery)** | CWE-352 | SameSite=Strict cookies, CSP headers |
 | **Clickjacking** | CWE-1021 | X-Frame-Options: DENY |
 | **MIME-Sniffing** | CWE-693 | X-Content-Type-Options: nosniff |
@@ -212,13 +217,15 @@ Threat Level: LOW (for homelab)
 ✓ All capabilities dropped/restricted
 ✓ Rate limiting enabled
 ✓ All auth required (no anonymous)
-✓ Database encryption enabled
+✓ Headscale database NOT encrypted at rest (Headscale has
+  no native DB encryption; protected by host access control)
 ✓ Traefik API secured (BasicAuth)
 ✓ Resource limits applied
 ✓ Audit logging enabled
 ✓ Health checks monitoring
-✓ Network isolation enforced
-✓ Read-only filesystems
+✓ Network separation from the LLM stack (standby-net
+  bridge; services publish host ports)
+✓ Read-only filesystems (5 of 9 services)
 ✓ No privilege escalation vectors
 ```
 
@@ -304,16 +311,17 @@ docker compose exec grafana env | grep -i "changeme" && echo "FAIL" || echo "PAS
 ## Final Checklist
 
 - [x] All 9 services hardened (container-level)
-- [x] Network isolation enforced
+- [x] Network separation from the LLM stack (standby-net)
 - [x] Traefik security headers configured
 - [x] Rate limiting enabled
 - [x] Auth required on all dashboards
-- [x] Database encryption enabled
+- [x] Headscale database encryption: not available (no
+  native DB encryption; protected by host access control)
 - [x] Secrets externalized (.env)
 - [x] Images pinned to specific versions
 - [x] Resource limits applied
 - [x] Health checks monitoring all services
-- [x] Read-only filesystems enforced
+- [x] Read-only filesystems (5 of 9 services)
 - [x] Capabilities dropped
 - [x] Audit logging enabled
 - [x] Incident response documented

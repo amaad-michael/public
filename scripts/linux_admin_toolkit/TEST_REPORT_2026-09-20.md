@@ -2,7 +2,7 @@
 
 Tester: Charlie (agent) at Michael's request ("test that toolkit as much as possible").
 Scope: all 27 tasks in `~/workspace/your_files/linux-admin-toolkit/` — 27 `<slug>-local.sh`
-plus 27 `<slug>-group.yml` (55 files incl. README.md; excl. this report and VERSION, added after). Read-only on the toolkit:
+plus 26 `<slug>-group.yml` (54 files incl. README.md; excl. this report and VERSION, added after; the cockpit-install task has no group playbook). Read-only on the toolkit:
 nothing was edited; no commits.
 
 ## Environment
@@ -70,7 +70,7 @@ READ-ONLY local scripts executed live (18): 04-user-audit, 06-update-report,
 24-net-inventory.
 
 MUTATING local scripts — static analysis + `--check` dry-run only, never
-executed for real (9): 01-user-add, 02-sudo-manage, 03-password-policy,
+executed for real (10): 01-user-add, 02-sudo-manage, 03-password-policy,
 05-system-update, 18-backup-run, 20-service-manage, 22-time-sync (`--fix`),
 25-container-hygiene, 26-kernel-cleanup, 27-cockpit-install. Every mutating
 script supports `--check`; all dry-runs were verified to change nothing.
@@ -112,7 +112,7 @@ with "couldn't resolve module/action 'ansible.builtin.authorized_key'".
 `ansible-doc ansible.builtin.authorized_key` resolves fine, and a minimal
 playbook containing only that task fails the same way — this is a quirk of
 this ansible-core version's syntax-check, **not a playbook bug**. All other
-26 playbooks pass. All 27 playbooks use fully-qualified `ansible.builtin.`
+25 playbooks pass. All 26 playbooks use fully-qualified `ansible.builtin.`
 names, guard on `ansible_facts['os_family'] in ['RedHat','Debian']`, and the
 audit playbooks all use `changed_when: false` (no false "changed" reports).
 
@@ -174,7 +174,7 @@ it (0 = clean, 1 = findings, 2 = usage/error).
 
 **Good shape — no critical bugs.** 18/18 read-only scripts executed live
 (Debian branches); 10/10 mutating dry-runs verified safe and honest; all 27
-scripts pass `bash -n`; 26/27 playbooks pass `--syntax-check` (the 27th is an
+scripts pass `bash -n`; 25/26 playbooks pass `--syntax-check` (the 26th is an
 ansible-core tooling quirk, verified not a playbook bug); shellcheck finds
 only the 6 minor items above. The two real robustness issues are the
 unbounded `apt-get update` in 05/06 (bug #1). The RHEL-family execution gap is

@@ -81,9 +81,10 @@ The Ansible form of the SSH access toolkit in `scripts/security/`
    and `setup_key_access.sh`. Where the bash tools append and can
    duplicate a key line on re-run, `authorized_key` is exact-state
    and converges; the key, user and fleet are the scripts' own.
-1. Controller again: `ssh-keyscan -H` of every fleet address
-   (192.168.0.100 to 105) recorded hashed in `~/.ssh/known_hosts`,
-   the state `add_known_hosts.sh` aims at, without its blind-append
+1. Controller again: plain `ssh-keyscan` of every fleet address
+   (192.168.0.100 to 105), hashed on write by the `known_hosts`
+   module into `~/.ssh/known_hosts`, the state
+   `add_known_hosts.sh` aims at, without its blind-append
    duplicates.
 
 What stays bash-only, stated in the playbook header as well:

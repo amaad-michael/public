@@ -75,13 +75,15 @@ security_opt:
 
 **Why:** Prevents privilege escalation even if container is compromised.
 
-**Read-Only Root Filesystem:**
+**Read-Only Root Filesystem** — applied to 5 of 9 services
+(prometheus, grafana, alertmanager, traefik, ntfy); step-ca,
+headscale, vaultwarden, and uptime-kuma do not set it:
 
 ```yaml
 read_only: true
 tmpfs:
   - /tmp
-  - /var/run
+  - /var/run  # traefik and ntfy only
 ```
 
 **Why:** Attackers can't write to root filesystem; temporary directories are ephemeral RAM disks.
@@ -102,15 +104,15 @@ deploy:
 
 | Service | CPU Limit | Memory Limit | Capabilities Dropped |
 |---------|-----------|--------------|----------------------|
-| Prometheus | 1.0 | 512M | 38/38 |
-| Grafana | 1.0 | 512M | 38/38 |
-| Alertmanager | 0.5 | 256M | 38/38 |
-| Traefik | 1.0 | 512M | 38/38 |
+| Prometheus | 1.0 | 512M | 37/38 |
+| Grafana | 1.0 | 512M | 37/38 |
+| Alertmanager | 0.5 | 256M | 37/38 |
+| Traefik | 1.0 | 512M | 37/38 |
 | Ntfy | 0.5 | 256M | 34/38 |
-| step-ca | 0.5 | 256M | 38/38 |
+| step-ca | 0.5 | 256M | 37/38 |
 | Headscale | 1.0 | 512M | 36/38 |
 | Vaultwarden | 1.0 | 512M | 34/38 |
-| Uptime Kuma | 0.5 | 256M | 38/38 |
+| Uptime Kuma | 0.5 | 256M | 37/38 |
 
 ---
 
@@ -125,7 +127,7 @@ X-XSS-Protection: 1; mode=block                # XSS filter (legacy)
 Referrer-Policy: strict-origin-when-cross-origin
 Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
 Strict-Transport-Security: max-age=63072000    # Force HTTPS for 2 years
-Content-Security-Policy: default-src 'self'   # Inline script/style blocked
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'   # Inline script/style allowed by the shipped policy
 ```
 
 **Why:** Prevents common web attacks (XSS, CSRF, clickjacking, content smuggling).
@@ -145,7 +147,8 @@ RateLimitAuth:
 
 - Dashboard: BasicAuth (username/password required)
 - API: BasicAuth required
-- Services: No exposure without reverse proxy rule
+- Services: Publish their own host ports directly; Traefik
+  is not the only exposure path
 
 **Why:** Unauthenticated API access = full system control.
 
@@ -157,7 +160,7 @@ networks:
     driver: bridge
 ```
 
-**Why:** Services only communicate within `standby-net`; cannot reach external networks or LLM stack.
+**Why:** Services communicate within `standby-net` and cannot reach the LLM stack (a separate network). `standby-net` is a plain bridge, not `internal: true`: containers can reach external networks, and services publish host ports.
 
 ### Port Mapping Security
 
@@ -167,7 +170,7 @@ Only expose necessary ports; all inter-service communication via container DNS (
 Prometheus (9090)    → Metrics API only, not for scraping config changes
 Grafana (3000)       → UI only, requires login
 Alertmanager (9093)  → Published on the host; routes alerts to the Ntfy webhook
-Traefik (8080)       → Protected by BasicAuth
+Traefik dashboard/API → HTTPS 443, Host traefik.localhost, BasicAuth (8080 is Traefik's internal ping/metrics entrypoint, not the dashboard)
 ```
 
 ---
@@ -207,7 +210,7 @@ GF_AUTH_ANONYMOUS_ENABLED=false
 DOMAIN=https://vaultwarden.localhost:8000
 SHOW_PASSWORD_HINT=false
 INVITATION_ORG_NAME=Standby
-ORG_CREATION_USERS=          # Empty = only admins create orgs
+ORG_CREATION_USERS=          # Empty = no user can create orgs
 INVITATIONS_ALLOWED=false    # No external invites
 SIGNUPS_ALLOWED=false        # No new registrations
 IP_HEADER=X-Real-IP          # Log real client IP
@@ -243,12 +246,14 @@ auth-default-access: deny-all
 ### Headscale
 
 ```
-db_encryption: enabled: true
+# No database encryption is configured: Headscale has no
+# native DB encryption. The SQLite database is protected by
+# host access control only.
 oidc:
   only_start_if_oidc_is_available: false
 ```
 
-**Why:** Database is encrypted at rest; no OIDC requirement (would fail startup).
+**Why:** The database is NOT encrypted at rest; no OIDC requirement (would fail startup).
 
 ---
 
@@ -290,11 +295,10 @@ Traefik access logs in JSON format:
 
 ```yaml
 accessLog:
-  filePath: /var/log/traefik/access.log
   format: json
 ```
 
-**Why:** Structured, parseable logs for SIEM/audit; easier investigation.
+**Why:** Structured, parseable logs for SIEM/audit; easier investigation. The shipped traefik.yml sets only the JSON format — logs are written to stdout (read via `docker compose logs traefik`); no log file path is configured or mounted.
 
 ### Secrets Management (Critical)
 
@@ -325,7 +329,7 @@ accessLog:
      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
    ```
 
-   Traefik likewise reads `admin:${TRAEFIK_AUTH_HASH}` with no fallback; Traefik fails to load if TRAEFIK_AUTH_HASH is unset.
+   Traefik's BasicAuth entry is the whole `TRAEFIK_AUTH_HASH` value, templated by traefik.yml from the environment (the value itself carries the `admin:` prefix, per .env.example); compose guards the variable with `:?`, so the stack does not start with it unset.
 
 1. **Never commit .env to git:** it is git-ignored in the repo.
 
@@ -339,7 +343,7 @@ accessLog:
 |---------|--------|--------|
 | Unsigned Docker images | ✓ Pinned | Prevent tampering |
 | Privileged containers | ✓ Disabled | Prevent host escape |
-| Root filesystem write | ✓ Read-only | Prevent persistence |
+| Root filesystem write | ✓ Read-only (5 of 9 services) | Prevent persistence |
 | Public auth access | ✓ Deny-all | Prevent brute-force |
 | Anonymous Grafana | ✓ Disabled | Prevent info disclosure |
 | Password hints | ✓ Disabled | Prevent enumeration |
@@ -363,9 +367,9 @@ accessLog:
 **If container compromised:**
 
 ```bash
-docker compose down standby-prometheus  # Stop
+docker compose stop prometheus  # Stop (service name, not container name)
 docker volume rm standby_prometheus_data  # Wipe data
-docker compose up -d standby-prometheus  # Rebuild
+docker compose up -d prometheus  # Rebuild
 ```
 
 **If credentials leaked:**
@@ -416,7 +420,7 @@ docker compose ps | grep -v "healthy"
 netstat -tlnp | grep docker
 
 # ✓ Traefik dashboard accessible with auth
-curl -u admin:<password> http://localhost:8080/api/version  # password whose hash is TRAEFIK_AUTH_HASH in .env
+curl -k -u admin:<password> https://traefik.localhost/api/version  # dashboard/API are served only on 443 (websecure) behind BasicAuth; password whose hash is TRAEFIK_AUTH_HASH in .env
 
 # ✓ All inter-service DNS resolution working
 docker compose exec prometheus nslookup standby-grafana
@@ -424,8 +428,8 @@ docker compose exec prometheus nslookup standby-grafana
 # ✓ Logs are being captured
 docker compose logs --tail 100 prometheus | grep -i error
 
-# ✓ Volumes are encrypted (Headscale)
-# (Check /var/lib/headscale/db.sqlite encryption)
+# ✓ Headscale database is not encrypted at rest (no native DB
+# encryption exists); protection is host access control on the volume
 ```
 
 ---
@@ -483,7 +487,7 @@ Alertmanager:  Webhook notifications to Ntfy, UI on 9093
 Traefik:       Rate limiting, BasicAuth, security headers
 Ntfy:          Deny-all auth, 256M max
 step-ca:       Self-signed (homelab OK), 256M max
-Headscale:     DB encryption, ACL policy, 512M max
+Headscale:     DB not encrypted at rest (host access control), ACL policy, 512M max
 Vaultwarden:   HTTPS enforced, signups disabled, 512M max
 Uptime Kuma:   No auth (UI only), 256M max
 ```

@@ -18,6 +18,10 @@
 # the working directory. The image's WorkingDir is /app and the impl
 # libraries live there; cd to /app before exec or the binary cannot
 # load its own libraries.
+#
+# Before any of that, a fail-closed exposure guard: compose passes
+# HOST_BIND through, and a bind beyond loopback with no API_KEY set
+# exits immediately rather than serving the LAN unauthenticated.
 set -eu
 
 MODELS_DIR=/models
@@ -32,7 +36,26 @@ MLOCK=${MLOCK:-1}
 THREADS=${THREADS:-0}
 API_KEY=${API_KEY:-}
 CORS_ORIGINS=${CORS_ORIGINS:-}
+HOST_BIND=${HOST_BIND:-127.0.0.1}
 MODEL_FILE=$MODELS_DIR/$MODEL_NAME.gguf
+
+# Fail closed on unauthenticated LAN exposure. The server itself
+# binds 0.0.0.0 inside the container; whether it is reachable from
+# the LAN is decided by the compose port mapping's HOST_BIND, which
+# compose passes through for exactly this check. Anything other
+# than a loopback bind requires an API key, as the README states.
+case $HOST_BIND in
+    127.0.0.1 | localhost | ::1)
+        ;;
+    *)
+        if [ -z "$API_KEY" ]; then
+            echo "ERROR: HOST_BIND=$HOST_BIND publishes the server beyond loopback," >&2
+            echo "but API_KEY is empty: the LAN would be served unauthenticated." >&2
+            echo "Set API_KEY in .env, or bind to loopback (HOST_BIND=127.0.0.1)." >&2
+            exit 1
+        fi
+        ;;
+esac
 
 verify_model() {
     if [ -z "$MODEL_SHA256" ]; then

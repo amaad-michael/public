@@ -44,7 +44,7 @@ Every flag of the script's `docker run`, and its compose key:
 | `-p 127.0.0.1:9000:8000` | `ports: ["127.0.0.1:9000:8000"]` |
 | `--read-only` | `read_only: true` |
 | `--ipc=none` | `ipc: none` |
-| `--tmpfs /tmp:rw,noexec,nosuid,size=256m` (and `/run`, `/home`) | `tmpfs:` list, same option strings |
+| `--tmpfs /tmp:rw,noexec,nosuid,size=256m` (and `/run`; `/home` is `size=128m`) | `tmpfs:` list, same option strings |
 | `-v /tmp/open-terminal-workspace:/workspace:rw,Z` | `volumes:` with `${OPEN_TERMINAL_WORKSPACE}` for the host path |
 | `--cap-drop ALL`, `--cap-add SETUID/SETGID/CHOWN` | `cap_drop: [ALL]`, `cap_add:` list |
 | `--security-opt no-new-privileges:true` | `security_opt:` |

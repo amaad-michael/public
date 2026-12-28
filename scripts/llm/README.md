@@ -1,6 +1,6 @@
 # scripts/llm
 
-Shell installers for the local LLM stacks. Each targets one host. Three run as root on that host; `deploy_llama_ui_raw.sh` runs as your own user and uses sudo for its Docker commands. The same stacks also exist as
+Shell installers for the local LLM stacks. Each targets one host. Five run as root on that host (the three setup scripts, `setup_open_terminal-v1.2.sh`, and `llama_hot_swap-v1.0.sh`); `deploy_llama_ui_raw.sh` runs as your own user and uses sudo for its Docker commands. The same stacks also exist as
 Ansible playbooks and as container stacks; the table at the end maps
 the three forms so you can pick the right one.
 

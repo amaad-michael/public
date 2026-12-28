@@ -16,8 +16,9 @@ The bash form it mirrors is the primary tool,
 - **generate** — recursively hash every regular file under the target
   into `manifest-YYYYMM.sha256` at the target's root, excluding the
   manifests themselves. The playbook runs the identical pipeline
-  (`find . -type f ! -name "manifest-*.sha256" -print0 | xargs -0
-  sha256sum`) in the identical working directory, so a manifest from
+  (`find . -type f ! -name "manifest-*.sha256" ! -name
+  ".manifest-tmp.*" -print0 | xargs -0 sha256sum`) in the
+  identical working directory, so a manifest from
   either form verifies under the other with `sha256sum -c`, and on an
   unchanged tree the bytes are identical. One behavioural refinement:
   the playbook builds the manifest to a temp file and replaces the

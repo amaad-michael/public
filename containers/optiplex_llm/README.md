@@ -123,6 +123,10 @@ CORS_ORIGINS=localhost
 
 With an `API_KEY` set, llama-server demands it on its API
 endpoints (the playbook's posture: a key is always required there).
+The pairing is enforced, not just documented: compose passes
+`HOST_BIND` through to the entrypoint, which refuses to start
+when the bind is anything other than loopback and `API_KEY` is
+empty.
 Do not expose the port beyond a trusted LAN; there is no TLS in
 this stack — put it behind the monitoring stack's Traefik if it
 ever needs one.

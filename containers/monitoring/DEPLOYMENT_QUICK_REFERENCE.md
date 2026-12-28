@@ -11,7 +11,7 @@ ls -lah docker-compose.yml prometheus.yml alertmanager.yml ntfy.conf headscale.c
 cp .env.example .env
 sed -i "s|^GRAFANA_ADMIN_PASSWORD=.*|GRAFANA_ADMIN_PASSWORD=$(openssl rand -base64 32)|" .env
 TRAEFIK_PASS=$(openssl rand -base64 32)
-echo "TRAEFIK_AUTH_HASH=admin:$(htpasswd -bcB -C 10 /dev/null admin \"$TRAEFIK_PASS\" | cut -d: -f2)" >> .env
+sed -i "s|^TRAEFIK_AUTH_HASH=.*|TRAEFIK_AUTH_HASH=admin:$(htpasswd -bcB -C 10 /dev/null admin \"$TRAEFIK_PASS\" | cut -d: -f2)|" .env
 echo "Traefik dashboard password (save it now; only its hash is stored): $TRAEFIK_PASS"
 chmod 600 .env
 
@@ -43,9 +43,11 @@ sleep 60
 # 2. Check health
 docker compose ps | grep -E "healthy|unhealthy"
 
-# 3. Set Vaultwarden master password
-# Navigate to http://localhost:8000
-# Create master account + enable 2FA
+# 3. Create the Vaultwarden master account
+# Signups are disabled in the shipped compose (SIGNUPS_ALLOWED=false):
+# temporarily set it to true in docker-compose.yml, recreate
+# vaultwarden, navigate to http://localhost:8000 and create the
+# account + enable 2FA, then set it back to false and recreate again
 
 # 4. Grafana admin password
 # Set before first start: it is the GRAFANA_ADMIN_PASSWORD value in .env
@@ -59,7 +61,7 @@ docker compose ps | grep -E "healthy|unhealthy"
 # Navigate to http://localhost:3000 and confirm it tests OK.
 
 # 6. Test Traefik dashboard (password whose hash is TRAEFIK_AUTH_HASH in .env)
-curl -u admin:<password> http://localhost:8080/api/version
+curl -k -u admin:<password> https://traefik.localhost/api/version
 ```
 
 ## ✅ Health Check (All Services)
@@ -83,11 +85,11 @@ docker compose exec uptime-kuma curl -f http://localhost:3001/ 2>/dev/null && ec
 | Prometheus | http://localhost:9090 | None |
 | Grafana | http://localhost:3000 | admin / (from .env: GRAFANA_ADMIN_PASSWORD) |
 | Alertmanager | http://localhost:9093 | None |
-| Traefik Dashboard | http://localhost:8080 | admin / (from .env) |
+| Traefik Dashboard | https://traefik.localhost (443) | admin / (from .env) |
 | Ntfy | http://localhost:8081 | None (deny-all auth) |
-| step-ca | http://localhost:9000 | (self-signed) |
+| step-ca | https://localhost:9000 | (self-signed) |
 | Headscale | http://localhost:8082 | Configure after init |
-| Vaultwarden | http://localhost:8000 | Create master account |
+| Vaultwarden | http://localhost:8000 | Signups disabled; see the first-account procedure above |
 | Uptime Kuma | http://localhost:3001 | Configure after init |
 
 ## ✅ Verify Isolation from LLM Stack
@@ -238,7 +240,8 @@ grep -r "changeme\|admin/admin" . --exclude-dir=.git --exclude=.env
 
 ```bash
 docker compose down -v
-rm -rf volumes/*
+# (`down -v` already removes the stack's named volumes;
+# there is no volumes/ directory to delete)
 docker compose up -d
 # Reconfigure all services from scratch
 ```
@@ -275,7 +278,7 @@ docker system events --since 10m  # Recent events
 ✓ No errors in logs (30-second window)
 ✓ Resource limits applied
 ✓ Capabilities dropped
-✓ Read-only filesystems enforced
+✓ Read-only filesystems enforced (5 of 9 services)
 ✓ No default passwords in running config
 
 ---

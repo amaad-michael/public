@@ -65,8 +65,8 @@ Everything stateful lives in the `lamp_db` volume. For a portable
 logical backup:
 `docker compose exec db mariadb-dump -u root -p lamp > lamp.sql`
 (adjust the database name if `.env` sets a different one). The
-docroot is this repo directory, so it is backed up with the repo
-itself.
+docroot is the `html/` subdirectory of this repo directory, so
+it is backed up with the repo itself.
 
 ## 🐳 On Rocky with Podman
 

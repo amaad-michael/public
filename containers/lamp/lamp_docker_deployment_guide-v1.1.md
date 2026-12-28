@@ -31,7 +31,7 @@ file PHP-FPM reads; do not mount different host paths into the two
 services.
 
 State: everything persistent lives in the `lamp_db` volume. The
-docroot is this repo directory itself.
+docroot is the `html/` subdirectory of this repo directory.
 
 Versions follow the Rocky bare-metal installer
 (`scripts/provisioning/lamp_install_rocky10.sh`): httpd 2.4, PHP 8.3,

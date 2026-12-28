@@ -44,6 +44,11 @@ services:
       THREADS: ${THREADS:-0}
       API_KEY: ${API_KEY:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # Passed through so the entrypoint can enforce the pairing:
+      # a non-loopback HOST_BIND with an empty API_KEY refuses to
+      # start (see entrypoint.sh). Keep in sync with the ports
+      # mapping below, which uses the same default.
+      HOST_BIND: ${HOST_BIND:-127.0.0.1}
     ports:
       # Loopback only by default, matching the playbook's bind_addr.
       # Set HOST_BIND=0.0.0.0 (and an API_KEY) to expose on the LAN —

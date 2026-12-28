@@ -28,7 +28,7 @@
 
 - Docker with the Compose v2 plugin installed on the host
 - 4+ GB RAM available
-- No port conflicts (80, 443, 3000, 8000, 8080, 8081, 8082, 9000, 9090, 9091, 9093, 3001, 3478)
+- No port conflicts (80, 443, 3000, 8000, 8080, 8081, 8082, 9000, 9090, 9093, 3001, 3478)
 
 ### 30-Second Deployment
 
@@ -84,7 +84,7 @@ docker compose ps | grep -c "healthy"  # Should show 9
 
 ### Storage
 
-- **9 named volumes:** One per service (encrypted at rest where applicable)
+- **8 named volumes:** One for each service except ntfy, which mounts only its host-local config file
 - **Persistent data:** Survives container restarts
 - **Cold standby:** Can be wiped and rebuilt from scratch
 
@@ -101,21 +101,21 @@ docker compose ps | grep -c "healthy"  # Should show 9
 - Health checks for all services
 - Network isolation enforced
 
-**traefik.yml** (94 lines)
+**traefik.yml** (98 lines)
 
 - Reverse proxy configuration
 - Security headers (CSP, HSTS, X-Frame-Options)
 - Rate limiting (100 req/min avg, 200 burst)
 - BasicAuth for dashboard/API
 
-**prometheus.yml** (59 lines)
+**prometheus.yml** (68 lines)
 
 - Metrics scraping configuration
-- Service targets (Prometheus, Grafana, Alertmanager, Traefik, Headscale, Uptime Kuma, plus the six fleet node exporters)
+- Service targets (Prometheus, Grafana, Alertmanager, Traefik, Headscale, Uptime Kuma, plus the eight fleet node-exporter targets)
 - Alert rules file reference
 - Alertmanager routing
 
-**alertmanager.yml** (16 lines)
+**alertmanager.yml** (19 lines)
 
 - Alert grouping and routing
 - Ntfy webhook integration
@@ -140,7 +140,7 @@ docker compose ps | grep -c "healthy"  # Should show 9
 - Tag ownership rules
 - SSH access policies
 
-**alert_rules.yml** (88 lines)
+**alert_rules.yml** (91 lines)
 
 - Prometheus alerting rules
 - Service up/down detection
@@ -564,6 +564,7 @@ entryPoints:
     http:
       redirections:
         entrypoint:
+          to: websecure
           scheme: https
           permanent: false
 
@@ -717,6 +718,12 @@ scrape_configs:
       - targets: ['192.168.0.105:9100']
         labels:
           instance: 'neo1'
+      - targets: ['192.168.0.226:9100']
+        labels:
+          instance: 'cpu-llm'
+      - targets: ['192.168.0.227:9100']
+        labels:
+          instance: 'gpu-llm'
 ```
 
 ---
@@ -1038,15 +1045,23 @@ docker compose exec uptime-kuma curl -f http://localhost:3001/ && echo "✓ Upti
 
 ### 1. Vaultwarden Master Account (FIRST PRIORITY)
 
+Signups are disabled in the shipped compose
+(`SIGNUPS_ALLOWED=false`), so the first account cannot be
+created until signups are temporarily enabled:
+
 ```bash
-# Navigate to http://localhost:8000 in browser
-# 1. Click "Create Account"
-# 2. Email: admin@standby
-# 3. Master Password: (strong password, write it down!)
-# 4. Confirm Master Password
-# 5. Create Account
-# 6. Enable Two-Factor Authentication (2FA)
-# 7. Save recovery codes securely
+# 1. Set SIGNUPS_ALLOWED=true in docker-compose.yml
+# 2. docker compose up -d vaultwarden
+# 3. Navigate to http://localhost:8000 in browser
+# 4. Click "Create Account"
+# 5. Email: admin@standby
+# 6. Master Password: (strong password, write it down!)
+# 7. Confirm Master Password
+# 8. Create Account
+# 9. Enable Two-Factor Authentication (2FA)
+# 10. Save recovery codes securely
+# 11. Set SIGNUPS_ALLOWED back to false in docker-compose.yml
+# 12. docker compose up -d vaultwarden
 ```
 
 ### 2. Grafana Admin Password
@@ -1082,10 +1097,13 @@ TRAEFIK_USER="admin"
 TRAEFIK_PASS="<the password you saved>"
 
 # Test dashboard access
-curl -u "$TRAEFIK_USER:$TRAEFIK_PASS" http://localhost:8080/api/version
+curl -k -u "$TRAEFIK_USER:$TRAEFIK_PASS" https://traefik.localhost/api/version
 
+# The dashboard and API are served only on the websecure
+# entrypoint (443) for Host traefik.localhost, behind BasicAuth;
+# nothing is served on 8080.
 # If successful, navigate to:
-# http://localhost:8080/ (will redirect to dashboard)
+# https://traefik.localhost/dashboard/
 # Username: admin
 # Password: the one you saved in Step 2
 ```
@@ -1126,9 +1144,9 @@ docker compose exec headscale headscale preauthkeys create --user admin
 **Container-Level (All 9 services):**
 
 - ✓ Dropped ALL Linux capabilities (38→0-4 per service)
-- ✓ Read-only root filesystem + tmpfs for /tmp
+- ✓ Read-only root filesystem + tmpfs for /tmp (5 of 9 services: prometheus, grafana, alertmanager, traefik, ntfy)
 - ✓ `no-new-privileges: true` (privilege escalation prevention)
-- ✓ Resource limits (CPU 0.5-1.0, Memory 128-512M)
+- ✓ Resource limits (CPU 0.5-1.0, Memory limits 256-512M; reservations 128-256M)
 
 **Network-Level:**
 
@@ -1190,6 +1208,9 @@ docker compose exec headscale headscale preauthkeys create --user admin
 1. **TraefikDown** (Warning) - Traefik unreachable
 1. **HeadscaleDown** (Warning) - Headscale unreachable
 1. **UptimeKumaDown** (Warning) - Uptime Kuma unreachable
+1. **NodeDown** (Critical) - Node exporter target unreachable
+1. **NodeRootDiskFull** (Warning) - Root filesystem above 90% used
+1. **NodeMemoryHigh** (Warning) - Memory usage above 90%
 
 ### Alert Routing
 

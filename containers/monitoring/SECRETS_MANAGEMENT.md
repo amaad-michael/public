@@ -10,7 +10,7 @@ Traefik:       admin / the password whose bcrypt hash is TRAEFIK_AUTH_HASH in .e
 Vaultwarden:   (no default - requires master account setup)
 ```
 
-Compose fails closed without them: Grafana will not start until GRAFANA_ADMIN_PASSWORD is set, and Traefik's dashboard login renders its BasicAuth user from TRAEFIK_AUTH_HASH (unset, the rendered entry is empty and login fails closed).
+Compose fails closed without them: the compose file guards GRAFANA_ADMIN_PASSWORD, TRAEFIK_AUTH_HASH, and ACME_EMAIL with `:?`, so the stack will not start with any of them unset.
 
 ---
 
@@ -46,18 +46,16 @@ echo "Traefik BasicAuth (TRAEFIK_AUTH_HASH): ${TRAEFIK_USER}:${TRAEFIK_HASH}"
 ```bash
 cp .env.example .env
 # .env is git-ignored in the repo. DO NOT COMMIT IT.
-# Set GRAFANA_ADMIN_PASSWORD in .env to the generated password (step 1),
-# then append:
-cat >> .env << 'EOF'
-
-# Traefik BasicAuth (format: user:bcrypt-hash)
-TRAEFIK_AUTH_HASH=admin:<htpasswd-hash>
-
-# Lets Encrypt account email for the Traefik ACME resolver (a real
-# address you control; compose passes it to the resolver at runtime)
-ACME_EMAIL=
+# The template already carries GRAFANA_ADMIN_PASSWORD,
+# TRAEFIK_AUTH_HASH, and ACME_EMAIL lines — fill each one in
+# place (appending a second line would duplicate the key).
+# Set GRAFANA_ADMIN_PASSWORD in .env to the generated password
+# (step 1), then fill the other two the same way, e.g.:
+sed -i "s|^TRAEFIK_AUTH_HASH=.*|TRAEFIK_AUTH_HASH=admin:<htpasswd-hash>|" .env
+sed -i "s|^ACME_EMAIL=.*|ACME_EMAIL=<your email>|" .env
 
 # Optional: SMTP password, used only by the section 5 alertmanager.yml variant
+cat >> .env << 'EOF'
 ALERTMANAGER_SMTP_AUTH_PASSWORD=<app-password>
 EOF
 
@@ -100,7 +98,7 @@ middlewares:
         - '{{ env "TRAEFIK_AUTH_HASH" }}'
 ```
 
-TRAEFIK_AUTH_HASH must be set (in .env, passed through by compose) or the rendered user entry is empty and dashboard login fails closed; Traefik itself still starts. To rotate the dashboard password, generate a new hash and update .env:
+TRAEFIK_AUTH_HASH must be set (in .env, passed through by compose): compose guards it with `:?` and will not start the stack without it. To rotate the dashboard password, generate a new hash and update .env:
 
 ```bash
 # Generate hash locally:
@@ -151,10 +149,14 @@ receivers:
 ### Vaultwarden Master Password
 
 ```bash
-# 1. Navigate to http://localhost:8000
-# 2. Create master account (this becomes ADMIN)
-# 3. Enable 2FA immediately
-# 4. Save recovery codes securely
+# Signups are disabled in the shipped compose (SIGNUPS_ALLOWED=false).
+# 1. Temporarily set SIGNUPS_ALLOWED=true in docker-compose.yml
+#    and recreate the service: docker compose up -d vaultwarden
+# 2. Navigate to http://localhost:8000
+# 3. Create master account (this becomes ADMIN)
+# 4. Enable 2FA immediately
+# 5. Save recovery codes securely
+# 6. Set SIGNUPS_ALLOWED back to false and recreate the service
 
 # If using email invites, whitelist IPs:
 docker compose exec vaultwarden /app/vaultwarden \
@@ -178,7 +180,7 @@ docker compose exec vaultwarden /app/vaultwarden \
 ```bash
 # Username: admin
 # Password: ${TRAEFIK_PASS}
-curl -u admin:${TRAEFIK_PASS} http://localhost:8080/api/version
+curl -k -u admin:${TRAEFIK_PASS} https://traefik.localhost/api/version
 ```
 
 ---
